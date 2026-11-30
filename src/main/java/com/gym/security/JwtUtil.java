@@ -1,11 +1,24 @@
 package com.gym.security;
-import io.jsonwebtoken.Claims; import io.jsonwebtoken.Jwts; import io.jsonwebtoken.SignatureAlgorithm; import io.jsonwebtoken.security.Keys; import org.springframework.stereotype.Component; import java.security.Key; import java.util.*;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.stereotype.Component;
+import java.nio.charset.StandardCharsets;
+import java.security.Key;
+import java.util.*;
+
 @Component
 public class JwtUtil {
-  private final Key key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+  // ✅ Key ya kudumu - sio random kila restart
+  private final Key key = Keys.hmacShaKeyFor("GymZanzibarSecretKey2026GymZanzibarSecretKey2026".getBytes(StandardCharsets.UTF_8));
   private final long EXP = 1000L*60*60*24*7;
+
   public String generate(Long userId, Long gymId, String role, String fullName){
-    Map<String,Object> c=new HashMap<>(); c.put("role", role==null?"":role); c.put("gymId", gymId); c.put("gym_id", gymId); c.put("name", fullName==null?"":fullName); c.put("fullName", fullName==null?"":fullName);
+    Map<String,Object> c = new HashMap<>();
+    c.put("role", role==null?"":role);
+    c.put("gymId", gymId);
+    c.put("gym_id", gymId);
+    c.put("name", fullName==null?"":fullName);
     return Jwts.builder().setClaims(c).setSubject(String.valueOf(userId)).setIssuedAt(new Date()).setExpiration(new Date(System.currentTimeMillis()+EXP)).signWith(key).compact();
   }
   public String generate(Long userId, String role, Long gymId){ return generate(userId, gymId, role, ""); }
