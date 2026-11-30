@@ -1,6 +1,7 @@
 package com.gym.controller;
 import com.gym.model.*;
 import com.gym.repository.*;
+import com.gym.security.JwtUtil;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -13,20 +14,27 @@ public class AuthController {
 
   private final UserRepo users;
   private final PasswordEncoder encoder;
+  private final JwtUtil jwtUtil;
 
-  public AuthController(UserRepo u, PasswordEncoder e){ this.users=u; this.encoder=e; }
+  public AuthController(UserRepo u, PasswordEncoder e, JwtUtil j){
+    this.users = u;
+    this.encoder = e;
+    this.jwtUtil = j;
+  }
 
-  // ✅ HII HAIGUSI DB KABISA - LAZIMA IRUDI 200 KILA WAKATI
+  // ✅ PUBLIC - bila Token
   @GetMapping("/ping")
   public Map<String,String> ping(){
     return Map.of("status","OK","message","Backend Ipo!");
   }
 
+  // ✅ PUBLIC - bila Token
   @GetMapping("/login")
   public Map<String,String> testLogin(){
     return Map.of("status","OK","message","Backend Ipo!");
   }
 
+  // ✅ PUBLIC - rudisha password ya Owner
   @GetMapping("/reset-owner")
   public Map<String,Object> resetOwner(){
     try{
@@ -56,6 +64,7 @@ public class AuthController {
     }
   }
 
+  // ✅ LOGIN - inarudisha TOKEN
   @PostMapping("/login")
   public ResponseEntity<?> login(@RequestBody Map<String,String> b){
     try{
@@ -85,8 +94,13 @@ public class AuthController {
       if(!ok){
         return ResponseEntity.status(401).body(Map.of("error","Simu au Password si sahihi"));
       }
+
+      // ✅ TENGENEZA TOKEN HAPA
+      String token = jwtUtil.generate(u.getId(), u.getGymId()==null?0:u.getGymId(), u.getRole(), u.getFullName());
+
       Map<String,Object> res = new HashMap<>();
       res.put("message","Karibu!");
+      res.put("token", token);
       res.put("id", u.getId());
       res.put("fullName", u.getFullName()==null?"":u.getFullName());
       res.put("phone", u.getPhone()==null?"":u.getPhone());
@@ -102,6 +116,7 @@ public class AuthController {
     }
   }
 
+  // ✅ REGISTER - inarudisha TOKEN pia
   @PostMapping("/register")
   public ResponseEntity<?> register(@RequestBody Map<String,String> b){
     try{
@@ -121,10 +136,49 @@ public class AuthController {
       u.setRole("MEMBER");
       u.setStatus("ACTIVE");
       users.save(u);
-      return ResponseEntity.ok(Map.of("message","✅ Akaunti imetengenezwa!","role","MEMBER"));
+
+      String token = jwtUtil.generate(u.getId(), 0L, "MEMBER", name);
+
+      Map<String,Object> res = new HashMap<>();
+      res.put("message","✅ Akaunti imetengenezwa!");
+      res.put("token", token);
+      res.put("id", u.getId());
+      res.put("fullName", name);
+      res.put("phone", phone);
+      res.put("role","MEMBER");
+      return ResponseEntity.ok(res);
     }catch(Exception e){
       e.printStackTrace();
       return ResponseEntity.status(500).body(Map.of("error","Imeshindikana: " + e.getMessage()));
+    }
+  }
+
+  // 🔒 PROTECTED - lazima uwe na Token ili uone hii
+  @GetMapping("/me")
+  public ResponseEntity<?> me(@RequestHeader(value="Authorization", required=false) String auth){
+    try{
+      if(auth==null || !auth.startsWith("Bearer ")){
+        return ResponseEntity.status(401).body(Map.of("error","Huna Token"));
+      }
+      String token = auth.substring(7);
+      if(!jwtUtil.validate(token)){
+        return ResponseEntity.status(401).body(Map.of("error","Token si sahihi au ime-expire"));
+      }
+      Long uid = jwtUtil.getUserId(token);
+      var opt = users.findById(uid);
+      if(opt.isEmpty()) return ResponseEntity.status(404).body(Map.of("error","Mtumiaji hakupatikana"));
+      var u = opt.get();
+      Map<String,Object> res = new HashMap<>();
+      res.put("id", u.getId());
+      res.put("fullName", u.getFullName()==null?"":u.getFullName());
+      res.put("phone", u.getPhone()==null?"":u.getPhone());
+      res.put("role", u.getRole()==null?"MEMBER":u.getRole());
+      res.put("gymId", u.getGymId()==null?0:u.getGymId());
+      res.put("status", u.getStatus()==null?"ACTIVE":u.getStatus());
+      res.put("tokenValid", true);
+      return ResponseEntity.ok(res);
+    }catch(Exception e){
+      return ResponseEntity.status(401).body(Map.of("error","Token imeharibika"));
     }
   }
 }
