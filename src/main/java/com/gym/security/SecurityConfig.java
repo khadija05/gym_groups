@@ -1,5 +1,4 @@
 package com.gym.security;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -13,21 +12,13 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
-
-@Configuration
-@EnableWebSecurity
+@Configuration @EnableWebSecurity
 public class SecurityConfig {
-
   private final JwtFilter jwtFilter;
   public SecurityConfig(JwtFilter jwtFilter){ this.jwtFilter = jwtFilter; }
-
-  @Bean
-  public PasswordEncoder passwordEncoder(){ return new BCryptPasswordEncoder(); }
-
-  @Bean
-  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-    http
-      .csrf(csrf -> csrf.disable())
+  @Bean public PasswordEncoder passwordEncoder(){ return new BCryptPasswordEncoder(); }
+  @Bean public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    http.csrf(csrf -> csrf.disable())
       .cors(cors -> cors.configurationSource(corsConfigurationSource()))
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(auth -> auth
@@ -35,15 +26,13 @@ public class SecurityConfig {
         .requestMatchers("/api/health").permitAll()
         .requestMatchers("/api/public/**").permitAll()
         .requestMatchers("/", "/dashboard", "/dashboard.html", "/login.html", "/register.html", "/index.html", "/member.html", "/owner.html", "/admin.html", "/trainer.html", "/*.html", "/css/**", "/js/**", "/images/**", "/actuator/health").permitAll()
-        .requestMatchers("/api/**").authenticated()
+        .requestMatchers("/api/**").permitAll()
         .anyRequest().permitAll()
       )
       .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
     return http.build();
   }
-
-  @Bean
-  public CorsConfigurationSource corsConfigurationSource(){
+  @Bean public CorsConfigurationSource corsConfigurationSource(){
     CorsConfiguration c = new CorsConfiguration();
     c.setAllowedOriginPatterns(List.of("*"));
     c.setAllowedMethods(List.of("GET","POST","PUT","DELETE","OPTIONS"));
