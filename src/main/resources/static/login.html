@@ -27,10 +27,8 @@ input:focus{border-color:#FFD400}
 .btn{width:100%;padding:15px;border:none;border-radius:999px;font-weight:800;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px}
 .btn:active{transform:scale(.97)}
 .btn-yellow{background:linear-gradient(135deg,#FFD400,#FFAA00);color:#000;box-shadow:0 8px 20px rgba(255,212,0,.25)}
-.btn-green{background:#25D366;color:#fff}
 .btn-grey{background:#222;color:#fff}
 #msg{text-align:center;font-size:13px;margin-top:12px;min-height:18px;color:#ff6b6b;line-height:1.5}
-#msg.ok{color:#22c55e}
 .demo{background:#FFF8E1;color:#222;padding:12px;border-radius:14px;font-size:12px;line-height:1.7;margin-top:14px;text-align:center}
 .footer{text-align:center;padding:16px;color:#666;font-size:12px;border-top:1px solid #222}
 @media(max-width:600px){
@@ -59,7 +57,6 @@ input:focus{border-color:#FFD400}
     <input id="pass" type="password" placeholder="Password yako" autocomplete="current-password">
     <label class="show-pass"><input type="checkbox" onclick="document.getElementById('pass').type=this.checked?'text':'password'"> Onyesha Password</label>
     <button class="btn btn-yellow" onclick="login()">INGIA →</button>
-    <button class="btn btn-green" onclick="location.href='https://wa.me/255887387001?text=Habari!%20Nimesahau%20password%20yangu'">💬 Nimesahau Password?</button>
     <button class="btn btn-grey" onclick="testBackend()">🔍 Jaribu Backend</button>
   </div>
   <div id="regForm" style="display:none">
@@ -81,7 +78,6 @@ input:focus{border-color:#FFD400}
 <div class="footer">© 2026 Gym Zanzibar • Stone Town • Mjini Magharibi • Forodhani</div>
 <script>
 const API_URL = 'https://gym-groups.onrender.com';
-
 function showTab(t){
   document.getElementById('loginForm').style.display = t==='login'?'block':'none';
   document.getElementById('regForm').style.display = t==='reg'?'block':'none';
@@ -89,17 +85,16 @@ function showTab(t){
   document.getElementById('tReg').classList.toggle('active', t==='reg');
   document.getElementById('msg').innerText='';
 }
-
 async function testBackend(){
   const msg = document.getElementById('msg');
   msg.innerText = 'Inajaribu Backend... ⏳ (Render ikilala inachukua sek 50)';
   msg.style.color = '#22c55e';
   try{
-    const r = await fetch(API_URL + '/api/auth/login');
+    const r = await fetch(API_URL + '/api/auth/ping');
     const text = await r.text();
     console.log('TEST STATUS:', r.status, text);
-    if(r.status === 404){
-      msg.innerText = '❌ Backend bado haijaamka. Subiri sek 30 jaribu tena.';
+    if(r.status === 404 || r.status === 403){
+      msg.innerText = '❌ Backend bado haijaamka / inazuia. Subiri sek 30 jaribu tena.';
       msg.style.color = '#ff6b6b';
       return;
     }
@@ -110,7 +105,6 @@ async function testBackend(){
     msg.style.color = '#ff6b6b';
   }
 }
-
 async function login(){
   const phone = document.getElementById('phone').value.trim();
   const password = document.getElementById('pass').value;
@@ -156,7 +150,6 @@ async function login(){
     msg.style.color = '#ff6b6b';
   }
 }
-
 async function register(){
   const fullName = document.getElementById('rName').value.trim();
   const phone = document.getElementById('rPhone').value.trim();
@@ -186,7 +179,6 @@ async function register(){
     msg.style.color = '#ff6b6b';
   }
 }
-
 document.getElementById('pass').addEventListener('keydown', e=>{ if(e.key==='Enter') login(); });
 document.getElementById('rPass').addEventListener('keydown', e=>{ if(e.key==='Enter') register(); });
 </script>
