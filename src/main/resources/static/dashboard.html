@@ -53,8 +53,15 @@ input:focus,select:focus{border-color:#FFD400}
 <div class="bottom-nav"><button class="active" onclick="showSection('home',this,'bottom')"><span>🏠</span>Nyumbani</button><button onclick="showSection('members',this,'bottom')"><span>👥</span>Members</button><button onclick="showSection('pay',this,'bottom')"><span>💰</span>Malipo</button><button onclick="showSection('workout',this,'bottom')"><span>💪</span>Workout</button><button onclick="showSection('progress',this,'bottom')"><span>📊</span>Maendeleo</button></div>
 <div id="toast"></div>
 <script>
-const API_URL=''; const token=localStorage.getItem('token'); let user=JSON.parse(localStorage.getItem('user')||'{}');
-if(!token) location.href='/login.html';
+// ✅ FIX 1: API_URL LAZIMA IWE SAWA NA login.html - sio '' tupu
+const API_URL='https://gym-groups.onrender.com';
+const token=localStorage.getItem('token');
+let user=JSON.parse(localStorage.getItem('user')||'{}');
+// ✅ FIX 2: Kama Token haipo au ni "null" - rudi Login mara moja, usiendelee kupakia
+if(!token || token==='null' || token==='undefined' || token.length < 20){
+  console.log('TOKEN MISSING:', token);
+  location.href='/login.html';
+}
 if(user.role){ user.role=user.role.toLowerCase(); if(user.role==='trainer') user.role='coach'; localStorage.setItem('user',JSON.stringify(user)); }
 if(user.gymId && !user.gym_id) user.gym_id=user.gymId;
 document.getElementById('name').innerText=user.name||user.fullName||'Karibu';
@@ -65,7 +72,22 @@ if(user.role==='coach'){ document.getElementById('btn-gyms').style.display='none
 let DASH=null,GYMS=[],ALL_MEMBERS=[],ALL_PAYMENTS=[]; let currentSection='home';
 function num(v){ const n=Number(v); return isNaN(n)?0:n; }
 function showToast(msg,ok=true){ const t=document.getElementById('toast'); t.innerText=msg; t.className='show '+(ok?'ok':'err'); clearTimeout(window._toastTimer); window._toastTimer=setTimeout(()=>{t.className='';},2800); }
-async function api(path,method='GET',body){ try{ const r=await fetch(API_URL+path,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:body?JSON.stringify(body):undefined}); const d=await r.json().catch(()=>({})); if(!r.ok){ showToast(d.error||d.message||('Hitilafu: '+r.status),false); return null; } return d; }catch(e){ showToast('Server haijibu - jaribu tena',false); return null; } }
+async function api(path,method='GET',body){
+  try{
+    const r=await fetch(API_URL+path,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:body?JSON.stringify(body):undefined});
+    // ✅ FIX 3: Kama 401 - Token ime-expire / haikubaliki - futa na rudi Login MARA MOJA, usiweke Toast "Huna Token" mara 5
+    if(r.status===401){
+      console.log('401 kwa',path,'- Token ime-expire');
+      localStorage.removeItem('token');
+      // Usifute user mara moja ili Login ijue ilikuwa nani, lakini rudi Login
+      location.href='/login.html';
+      return null;
+    }
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){ showToast(d.error||d.message||('Hitilafu: '+r.status),false); return null; }
+    return d;
+  }catch(e){ showToast('Server haijibu - jaribu tena',false); return null; }
+}
 function val(id){ return document.getElementById(id)?.value||''; }
 function logout(){ localStorage.clear(); location.href='/login.html'; }
 function showSection(sec,btn,from){ currentSection=sec; document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active')); document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); render(); window.scrollTo({top:0,behavior:'smooth'}); }
