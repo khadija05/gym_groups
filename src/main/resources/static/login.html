@@ -31,7 +31,7 @@ input:focus{border-color:#FFD400}
 .btn-grey{background:#222;color:#fff}
 #msg{text-align:center;font-size:13px;margin-top:12px;min-height:18px;color:#ff6b6b;line-height:1.5}
 #msg.ok{color:#22c55e}
-.demo{background:#FFF8E1;color:#222;padding:12px;border-radius:14px;font-size:12px;line-height:1.7;margin-top:14px}
+.demo{background:#FFF8E1;color:#222;padding:12px;border-radius:14px;font-size:12px;line-height:1.7;margin-top:14px;text-align:center}
 .footer{text-align:center;padding:16px;color:#666;font-size:12px;border-top:1px solid #222}
 @media(max-width:600px){
   .top{padding:10px 12px}.logo{font-size:17px}
@@ -54,13 +54,13 @@ input:focus{border-color:#FFD400}
   </div>
   <div id="loginForm">
     <label>NAMBA YA SIMU</label>
-    <input id="phone" placeholder="Mfano: 077... / 070..." inputmode="tel">
+    <input id="phone" placeholder="Mfano: 077... / 070..." inputmode="tel" autocomplete="username">
     <label>PASSWORD</label>
-    <input id="pass" type="password" placeholder="Password yako">
+    <input id="pass" type="password" placeholder="Password yako" autocomplete="current-password">
     <label class="show-pass"><input type="checkbox" onclick="document.getElementById('pass').type=this.checked?'text':'password'"> Onyesha Password</label>
     <button class="btn btn-yellow" onclick="login()">INGIA →</button>
     <button class="btn btn-green" onclick="location.href='https://wa.me/255887387001?text=Habari!%20Nimesahau%20password%20yangu'">💬 Nimesahau Password?</button>
-    <button class="btn btn-grey" onclick="testBackend()">🔍 Jaribu Backend (Seed-Owner)</button>
+    <button class="btn btn-grey" onclick="testBackend()">🔍 Jaribu Backend</button>
   </div>
   <div id="regForm" style="display:none">
     <label>JINA KAMILI</label>
@@ -74,14 +74,13 @@ input:focus{border-color:#FFD400}
   </div>
   <p id="msg"></p>
   <div class="demo">
-    <b>🔑 Akaunti ya kujaribu:</b><br>
-    
-    <span style="font-size:11px;color:#888">Bonyeza "Jaribu Backend" kwanza kama hujaunda Owner.</span>
+    <b>Una shida kuingia?</b><br>
+    <span style="font-size:11px;color:#888">Wasiliana na Msimamizi wa Gym kwa WhatsApp.</span>
   </div>
 </div></div>
 <div class="footer">© 2026 Gym Zanzibar • Stone Town • Mjini Magharibi • Forodhani</div>
 <script>
-const API_URL = window.location.origin;
+const API_URL = 'https://gym-groups.onrender.com';
 
 function showTab(t){
   document.getElementById('loginForm').style.display = t==='login'?'block':'none';
@@ -93,23 +92,19 @@ function showTab(t){
 
 async function testBackend(){
   const msg = document.getElementById('msg');
-  msg.innerText = 'Inajaribu Backend... ⏳';
+  msg.innerText = 'Inajaribu Backend... ⏳ (Render ikilala inachukua sek 50)';
   msg.style.color = '#22c55e';
   try{
-    const r = await fetch(API_URL + '/api/auth/seed-owner');
+    const r = await fetch(API_URL + '/api/auth/login');
     const text = await r.text();
-    console.log('SEED STATUS:', r.status, text);
+    console.log('TEST STATUS:', r.status, text);
     if(r.status === 404){
-      msg.innerText = '❌ 404: Backend haina /api/auth/seed-owner. Render bado inatumia build ya zamani. Nenda Render → Clear build cache & Deploy.';
+      msg.innerText = '❌ Backend bado haijaamka. Subiri sek 30 jaribu tena.';
       msg.style.color = '#ff6b6b';
       return;
     }
-    let d = {};
-    try{ d = JSON.parse(text); }catch(e){}
-    msg.innerText = '✅ Backend inafanya kazi! ' + (d.message || text);
+    msg.innerText = '✅ Backend inafanya kazi! Sasa ingia na akaunti yako.';
     msg.style.color = '#22c55e';
-    document.getElementById('phone').value = '0770000000';
-    document.getElementById('pass').value = '123456';
   }catch(e){
     msg.innerText = 'Server bado haijaamka. Subiri sekunde 60, refresh, jaribu tena.';
     msg.style.color = '#ff6b6b';
@@ -137,25 +132,23 @@ async function login(){
     let d = {};
     try{ d = JSON.parse(text); }catch(e){}
     if(!r.ok){
-      if(r.status === 404){
-        msg.innerText = '❌ 404: Backend haina /api/auth/login. Bonyeza "Jaribu Backend" hapo juu, kama nayo 404 → Render → Clear build cache & Deploy.';
-      } else {
-        msg.innerText = d.error || d.message || ('Error: ' + r.status);
-      }
+      msg.innerText = d.error || d.message || ('Error: ' + r.status);
       msg.style.color = '#ff6b6b';
       return;
     }
     const user = d.user || d;
-    localStorage.setItem('token', d.token);
+    if(d.token) localStorage.setItem('token', d.token);
     localStorage.setItem('user', JSON.stringify(user));
     localStorage.setItem('role', user.role || '');
     if(user.gymId) localStorage.setItem('gymId', user.gymId);
+    if(user.gym_id) localStorage.setItem('gymId', user.gym_id);
     msg.innerText = '✅ Umeingia! Inakupeleka...'; msg.style.color = '#22c55e';
     setTimeout(()=>{
-      if(user.role) user.role = user.role.toLowerCase();
-      if(user.role === 'trainer') user.role = 'coach';
+      let role = (user.role||'').toLowerCase();
+      if(role === 'trainer') role = 'coach';
+      localStorage.setItem('role', role);
+      user.role = role;
       localStorage.setItem('user', JSON.stringify(user));
-      localStorage.setItem('role', user.role);
       location.href = '/dashboard.html';
     }, 700);
   }catch(e){
@@ -175,17 +168,13 @@ async function register(){
     const r = await fetch(API_URL + '/api/auth/register', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({fullName,phone,password})
+      body:JSON.stringify({fullName, full_name: fullName, phone, password})
     });
     const text = await r.text();
     let d = {};
     try{ d = JSON.parse(text); }catch(e){}
     if(!r.ok){
-      if(r.status === 404){
-        msg.innerText = '❌ 404: Backend haina /api/auth/register. Nenda Render → Clear build cache & Deploy.';
-      } else {
-        msg.innerText = d.error || d.message || 'Imeshindikana kujisajili';
-      }
+      msg.innerText = d.error || d.message || 'Imeshindikana kujisajili';
       msg.style.color = '#ff6b6b';
       return;
     }
