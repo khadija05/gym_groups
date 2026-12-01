@@ -7,14 +7,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.*;
-
 import java.util.List;
 
 @Configuration
 public class SecurityConfig {
   private final JwtFilter jwtFilter;
   public SecurityConfig(JwtFilter j){ this.jwtFilter = j; }
-
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http.csrf(csrf -> csrf.disable())
@@ -27,20 +25,17 @@ public class SecurityConfig {
         return c;
       }))
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-      // ✅ HII NDIO INAYORUHUSU LOGIN - Kama huna hii, Spring Security itazuia Login kabla ya JwtFilter
       .authorizeHttpRequests(auth -> auth
         .requestMatchers("/api/auth/**", "/api/ping", "/", "/index.html", "/login.html", "/dashboard.html", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
         .anyRequest().authenticated()
       )
       .exceptionHandling(ex -> ex.authenticationEntryPoint((req,res,e) -> {
-        res.setStatus(401);
-        res.setContentType("application/json");
+        res.setStatus(401); res.setContentType("application/json");
         res.getWriter().write("{\"error\":\"Huna Token. Tafadhali ingia kwanza.\"}");
       }))
       .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
     return http.build();
   }
-
   @Bean
   public PasswordEncoder passwordEncoder(){ return new BCryptPasswordEncoder(); }
 }
