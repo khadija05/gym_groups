@@ -1,220 +1,270 @@
 <!DOCTYPE html>
-<html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Dashboard - 💪 GYM ZANZIBAR</title>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Dashboard - 💪 GYM ZANZIBAR</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system}
-body{background:#F1F5F9;color:#111;min-height:100vh;overflow-x:hidden}
-.top{position:sticky;top:0;z-index:50;background:#0B0B0F;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px solid #FFD400}
-.logo{font-size:clamp(14px,4vw,18px);font-weight:900;white-space:nowrap}.logo span{color:#FFD400}
-.user-info{display:flex;align-items:center;gap:10px;min-width:0}
-.avatar{width:38px;height:38px;background:linear-gradient(135deg,#FFD400,#FF6B00);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
-.user-info b{font-size:clamp(12px,3.5vw,14px);display:block;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
-.user-info span{font-size:11px;color:#aaa;white-space:nowrap}
-.btn-logout{background:#ef4444;color:#fff;border:0;padding:9px 14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:12px;white-space:nowrap;flex-shrink:0}
-.layout{display:flex;min-height:calc(100vh - 62px)}
-.sidebar{width:230px;background:#0B0B0F;color:#fff;padding:18px 12px;flex-shrink:0;position:sticky;top:62px;height:calc(100vh - 62px);overflow-y:auto}
-.sidebar h3{font-size:11px;color:#888;letter-spacing:1px;margin:14px 8px 8px}
-.side-btn{width:100%;text-align:left;background:transparent;color:#ddd;border:0;padding:12px 12px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;margin-bottom:4px}
-.side-btn.active,.side-btn:hover{background:#1E1E1E;color:#FFD400}
-.side-btn span.badge{background:#FFD400;color:#000;font-size:11px;padding:2px 7px;border-radius:999px;margin-left:auto;font-weight:800}
-.main{flex:1;padding:18px;max-width:1100px;margin:0 auto;width:100%;min-width:0}
-.welcome{background:#0B0B0F;color:#fff;padding:20px;border-radius:20px;margin-bottom:16px}
-.welcome h1{font-size:clamp(19px,5vw,26px);line-height:1.3}.welcome h1 span{color:#FFD400}.welcome p{color:#aaa;font-size:13px;margin-top:4px;line-height:1.5}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.card{background:#fff;padding:18px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.05);border:1px solid #eee;min-width:0;cursor:pointer}
-.card .icon{font-size:26px;margin-bottom:8px}.card .label{font-size:12px;color:#888}.card b{font-size:clamp(19px,4vw,26px);display:block;word-break:break-word}.card small{font-size:11px;color:#22c55e;font-weight:700}
-.form-card{background:#fff;padding:20px;border-radius:20px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:16px}
-.form-card h3{font-size:clamp(15px,4vw,16px);margin-bottom:12px}.form-card h3 span{color:#FF6B00}
-input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;margin:6px 0;font-size:16px;background:#fff;outline:none;-webkit-appearance:none}
-input:focus,select:focus{border-color:#FFD400}
-.btn{padding:13px 20px;border:none;border-radius:999px;font-weight:800;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
-.btn:active{transform:scale(.97)}.btn-yellow{background:linear-gradient(135deg,#FFD400,#FFAA00);color:#000}.btn-green{background:#25D366;color:#fff}.btn-orange{background:linear-gradient(135deg,#FF6B00,#FF2D00);color:#fff}.btn-dark{background:#111;color:#fff}.btn-full{width:100%;margin-top:8px}.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.btn-row .btn{flex:1;min-width:120px}
-.progress{height:12px;background:#eee;border-radius:999px;overflow:hidden;margin:10px 0}.progress div{height:100%;background:linear-gradient(90deg,#FFD400,#FF6B00)}
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{width:100%;border-collapse:collapse;min-width:560px}th{font-size:12px;color:#888;text-align:left;padding:12px 10px;border-bottom:2px solid #eee}td{padding:12px 10px;border-bottom:1px solid #f1f1f1;font-size:14px;white-space:nowrap}
-.status{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}.status.ok{background:#DCFCE7;color:#166534}.status.bad{background:#FEE2E2;color:#991B1B}.status.warn{background:#FEF3C7;color:#92400E}
-.member-row{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #f1f1f1}.member-row b{word-break:break-word}.member-avatar{width:40px;height:40px;background:#FFF3CD;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
-.empty{text-align:center;padding:30px 10px;color:#999}.empty div{font-size:40px;margin-bottom:8px}
-.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#0B0B0F;border-top:1px solid #222;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:60;justify-content:space-around}
-.bottom-nav button{background:none;border:0;color:#aaa;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;border-radius:12px;flex:1;min-width:0}
-.bottom-nav button span{font-size:20px}.bottom-nav button.active{color:#FFD400;background:#1E1E1E}
-#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 8px 25px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.3s;z-index:9999;max-width:92%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}#toast.ok{background:#16a34a}#toast.err{background:#dc2626}
-.detail-box{background:#FFF8E1;border:2px solid #FFD400;padding:16px;border-radius:16px;margin-top:12px}
-.gym-card{background:#fff;border:2px solid #eee;padding:16px;border-radius:16px;margin-bottom:12px}
-.gym-card.expired{border-color:#ff4444;background:#FFF1F1}
-.gym-card.warning{border-color:#FFAA00;background:#FFFBEB}
-@media(max-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}.sidebar{width:210px}}
-@media(max-width:900px){.sidebar{width:190px}.grid{grid-template-columns:repeat(2,1fr)}.main{padding:14px}}
-@media(max-width:700px){.sidebar{display:none}.bottom-nav{display:flex}.layout{padding-bottom:74px}.top{padding:10px 12px}.user-info b{max-width:90px}.btn-logout{padding:8px 10px;font-size:11px}.main{padding:12px 10px}.welcome{padding:16px 14px;border-radius:16px}.grid{grid-template-columns:repeat(2,1fr);gap:8px}.card{padding:14px 12px;border-radius:14px}.card b{font-size:20px}.form-card{padding:16px 12px;border-radius:16px}.btn-row{flex-direction:column}.btn-row .btn{width:100%;flex:none}.btn{width:100%;padding:14px}.member-row{flex-wrap:wrap}.member-row .btn{width:100%;margin-top:6px}table{min-width:520px}}
-@media(max-width:380px){.grid{grid-template-columns:1fr}.user-info span{display:none}.avatar{width:32px;height:32px;font-size:15px}.logo{font-size:13px}.welcome h1{font-size:19px}.bottom-nav button{font-size:10px}.bottom-nav button span{font-size:18px}}
-</style></head>
+body{background:#0B0B0F;color:#fff;min-height:100vh}
+a{color:#FFD400;text-decoration:none}
+.top{position:sticky;top:0;z-index:50;background:rgba(11,11,15,.95);backdrop-filter:blur(12px);border-bottom:1px solid #222;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:19px;font-weight:900}.logo span{color:#FFD400}
+.top-right{display:flex;gap:8px;align-items:center}
+.pill{background:#1A1A1A;border:1px solid #2A2A2A;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.btn-out{background:#FF3B30;color:#fff;border:0;padding:8px 12px;border-radius:999px;font-weight:800;cursor:pointer;font-size:12px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 14px 40px}
+.welcome{background:linear-gradient(135deg,#FFD400,#FFAA00);color:#000;padding:18px;border-radius:20px;margin-bottom:14px}
+.welcome h2{font-size:22px}
+.welcome p{font-size:13px;opacity:.8;margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.card{background:#151515;border:1px solid #2A2A2A;padding:16px;border-radius:18px}
+.card small{color:#999;font-size:11px;font-weight:700}
+.card b{font-size:24px;display:block;margin-top:6px}
+.card span{font-size:22px}
+.tabs{display:flex;gap:8px;background:#151515;padding:5px;border-radius:999px;margin-bottom:14px;overflow-x:auto}
+.tabs button{flex:1;white-space:nowrap;padding:11px 14px;border:0;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px;background:transparent;color:#aaa}
+.tabs button.active{background:linear-gradient(135deg,#FFD400,#FFAA00);color:#000}
+.panel{background:#151515;border:1px solid #2A2A2A;border-radius:20px;padding:18px;display:none}
+.panel.active{display:block}
+.panel h3{font-size:17px;margin-bottom:12px}
+label{font-size:12px;color:#aaa;font-weight:700;display:block;margin-top:10px}
+input,select{width:100%;padding:13px;border:1px solid #333;border-radius:14px;margin:6px 0;font-size:15px;background:#111;color:#fff;outline:none}
+input:focus{border-color:#FFD400}
+.btn{width:100%;padding:14px;border:none;border-radius:999px;font-weight:800;cursor:pointer;font-size:14px;margin-top:12px}
+.btn-yellow{background:linear-gradient(135deg,#FFD400,#FFAA00);color:#000}
+.btn-grey{background:#222;color:#fff}
+#msg{text-align:center;font-size:13px;margin:10px 0;min-height:18px;color:#ff6b6b}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:#999;font-size:11px;padding:10px 8px;border-bottom:1px solid #2A2A2A}
+td{padding:10px 8px;border-bottom:1px solid #1A1A1A}
+.badge{padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800}
+.badge-ACTIVE{background:#DCFCE7;color:#166534}
+.badge-EXPIRED,.badge-INACTIVE{background:#FEE2E2;color:#991B1B}
+.badge-PENDING{background:#FEF3C7;color:#92400E}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pay-btn{background:#FFD400;color:#000;border:0;padding:6px 10px;border-radius:999px;font-weight:800;cursor:pointer;font-size:11px}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}.top{flex-wrap:wrap}.logo{font-size:17px}}
+</style>
+</head>
 <body>
-<div class="top"><div class="logo">💪 GYM <span>ZANZIBAR</span></div><div class="user-info"><div class="avatar" id="avatar">👤</div><div><b id="name">Karibu</b><span id="role">...</span></div><button class="btn-logout" onclick="logout()">Toka</button></div></div>
-<div class="layout"><div class="sidebar"><h3>MENU</h3><button class="side-btn active" onclick="showSection('home',this)">🏠 Nyumbani</button><button class="side-btn" id="btn-members" onclick="showSection('members',this)">👥 Members <span class="badge" id="badgeMembers">0</span></button><button class="side-btn" id="btn-gyms" onclick="showSection('gyms',this)">🏋️ Gym Zangu</button><button class="side-btn" id="btn-pay" onclick="showSection('pay',this)">💰 Malipo</button><button class="side-btn" id="btn-workout" onclick="showSection('workout',this)">💪 Workout</button><button class="side-btn" id="btn-progress" onclick="showSection('progress',this)">📊 Maendeleo</button><h3>MENGINE</h3><button class="side-btn" onclick="location.href='/index.html'">🌐 Tovuti</button><button class="side-btn" onclick="location.href='https://wa.me/255887387001'">💬 Msaada</button><button class="side-btn" onclick="logout()" style="color:#ff6b6b">🚪 Toka</button></div><div class="main"><div id="content">Inapakia... ⏳</div></div></div>
-<div class="bottom-nav"><button class="active" onclick="showSection('home',this,'bottom')"><span>🏠</span>Nyumbani</button><button onclick="showSection('members',this,'bottom')"><span>👥</span>Members</button><button onclick="showSection('pay',this,'bottom')"><span>💰</span>Malipo</button><button onclick="showSection('workout',this,'bottom')"><span>💪</span>Workout</button><button onclick="showSection('progress',this,'bottom')"><span>📊</span>Maendeleo</button></div>
-<div id="toast"></div>
+<div class="top">
+  <div class="logo">💪 GYM <span>ZANZIBAR</span></div>
+  <div class="top-right">
+    <span class="pill" id="userPill">...</span>
+    <span class="pill" id="rolePill">MEMBER</span>
+    <button class="btn-out" onclick="logout()">Toka 🚪</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="welcome">
+    <h2 id="welcomeName">Karibu! 💪</h2>
+    <p id="welcomeSub">Dashboard yako — Gym Zanzibar • Stone Town</p>
+  </div>
+
+  <div class="cards">
+    <div class="card"><small>🏋️ GYM</small><b id="cGyms">-</b><span>🏋️</span></div>
+    <div class="card"><small>👥 MEMBERS</small><b id="cMembers">-</b><span>👥</span></div>
+    <div class="card"><small>💰 INCOME</small><b id="cIncome">-</b><span>💰</span></div>
+    <div class="card"><small>✅ LEO</small><b id="cToday">-</b><span>✅</span></div>
+  </div>
+
+  <div class="tabs">
+    <button id="tab-overview" class="active" onclick="showPanel('overview')">📊 Muhtasari</button>
+    <button id="tab-members" onclick="showPanel('members')">👥 Members</button>
+    <button id="tab-pay" onclick="showPanel('pay')">💰 Lipa</button>
+    <button id="tab-workout" onclick="showPanel('workout')">🏋️ Workout</button>
+    <button id="tab-coach" onclick="showPanel('coach')">🧑‍🏫 Kocha</button>
+  </div>
+
+  <p id="msg"></p>
+
+  <div id="p-overview" class="panel active">
+    <h3>📊 Muhtasari wa Leo</h3>
+    <p style="color:#999;font-size:13px;line-height:1.7" id="workoutText">Inapakia...</p>
+    <div class="row">
+      <div><label>UZITO WA AWALI (KG)</label><input id="wStart" type="number" placeholder="Mfano: 80"></div>
+      <div><label>UZITO SASA (KG)</label><input id="wNow" type="number" placeholder="Mfano: 75"></div>
+    </div>
+    <label>UZITO UNAOTAKA (KG)</label>
+    <input id="wGoal" type="number" placeholder="Mfano: 70">
+    <button class="btn btn-yellow" onclick="saveProgress()">💾 Hifadhi Maendeleo</button>
+  </div>
+
+  <div id="p-members" class="panel">
+    <h3>👥 Orodha ya Members</h3>
+    <input id="search" placeholder="🔍 Tafuta jina au simu..." oninput="filterMembers()">
+    <div style="overflow-x:auto;margin-top:10px"><table>
+      <thead><tr><th>JINA</th><th>SIMU</th><th>PLAN</th><th>STATUS</th><th>MWISHO</th><th></th></tr></thead>
+      <tbody id="memberList"><tr><td colspan="6" style="text-align:center;color:#888">Inapakia...</td></tr></tbody>
+    </table></div>
+  </div>
+
+  <div id="p-pay" class="panel">
+    <h3>💰 Lipa / Ongeza Mwezi</h3>
+    <label>CHAGUA MEMBER</label><select id="payMember"></select>
+    <label>KIASI (TZS)</label><input id="payAmount" type="number" value="30000">
+    <button class="btn btn-yellow" onclick="doPay()">✅ THIBITISHA MALIPO</button>
+  </div>
+
+  <div id="p-workout" class="panel">
+    <h3>🏋️ Tuma Workout</h3>
+    <label>CHAGUA MEMBER</label><select id="workoutMember"></select>
+    <label>WORKOUT PLAN</label><input id="workoutTextInput" placeholder="Mfano: Pushups 3x10, Squats 3x12, Plank 1 min">
+    <button class="btn btn-yellow" onclick="sendWorkout()">📤 TUMA WORKOUT</button>
+  </div>
+
+  <div id="p-coach" class="panel">
+    <h3>🧑‍🏫 Ongeza Kocha Mpya</h3>
+    <label>JINA KAMILI</label><input id="coachName" placeholder="Jina la Kocha">
+    <label>SIMU</label><input id="coachPhone" placeholder="077...">
+    <label>PASSWORD</label><input id="coachPass" type="password" placeholder="123456">
+    <button class="btn btn-yellow" onclick="addCoach()">➕ ONGEZA KOCHA</button>
+  </div>
+</div>
+
 <script>
-// ✅ FIX 1: API_URL LAZIMA IWE SAWA NA login.html - sio '' tupu
-const API_URL='https://gym-groups.onrender.com';
-const token=localStorage.getItem('token');
-let user=JSON.parse(localStorage.getItem('user')||'{}');
-// ✅ FIX 2: Kama Token haipo au ni "null" - rudi Login mara moja, usiendelee kupakia
-if(!token || token==='null' || token==='undefined' || token.length < 20){
-  console.log('TOKEN MISSING:', token);
-  location.href='/login.html';
+const API_URL = 'https://gym-groups.onrender.com';
+let allMembers = [];
+
+function getToken(){ return localStorage.getItem('token') || ''; }
+function getUser(){ try{ return JSON.parse(localStorage.getItem('user')||'{}'); }catch(e){ return {}; } }
+
+// ✅ Kama huna Token, rudi Login
+if(!getToken()){
+  location.href = '/login.html';
 }
-if(user.role){ user.role=user.role.toLowerCase(); if(user.role==='trainer') user.role='coach'; localStorage.setItem('user',JSON.stringify(user)); }
-if(user.gymId && !user.gym_id) user.gym_id=user.gymId;
-document.getElementById('name').innerText=user.name||user.fullName||'Karibu';
-document.getElementById('role').innerText=(user.role||'').toUpperCase()+' • Gym ID: '+(user.gym_id||user.gymId||'ALL');
-document.getElementById('avatar').innerText=user.role==='owner'?'👑':user.role==='admin'?'🛡️':user.role==='coach'?'💪':'🏋️';
-if(user.role==='member'){ document.getElementById('btn-members').style.display='none'; document.getElementById('btn-gyms').style.display='none'; }
-if(user.role==='coach'){ document.getElementById('btn-gyms').style.display='none'; }
-let DASH=null,GYMS=[],ALL_MEMBERS=[],ALL_PAYMENTS=[]; let currentSection='home';
-function num(v){ const n=Number(v); return isNaN(n)?0:n; }
-function showToast(msg,ok=true){ const t=document.getElementById('toast'); t.innerText=msg; t.className='show '+(ok?'ok':'err'); clearTimeout(window._toastTimer); window._toastTimer=setTimeout(()=>{t.className='';},2800); }
-async function api(path,method='GET',body){
+
+function showPanel(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('p-'+name).classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+function logout(){
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  localStorage.removeItem('role');
+  location.href = '/login.html';
+}
+
+// ✅ API yenye Token + 401 handling
+async function api(path, method, body){
+  const msg = document.getElementById('msg');
   try{
-    const r=await fetch(API_URL+path,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:body?JSON.stringify(body):undefined});
-    // ✅ FIX 3: Kama 401 - Token ime-expire / haikubaliki - futa na rudi Login MARA MOJA, usiweke Toast "Huna Token" mara 5
-    if(r.status===401){
-      console.log('401 kwa',path,'- Token ime-expire');
-      localStorage.removeItem('token');
-      // Usifute user mara moja ili Login ijue ilikuwa nani, lakini rudi Login
-      location.href='/login.html';
+    const r = await fetch(API_URL + path, {
+      method: method || 'GET',
+      headers: { 'Content-Type':'application/json', 'Authorization':'Bearer ' + getToken() },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const text = await r.text();
+    let d = {}; try{ d = JSON.parse(text); }catch(e){}
+    if(r.status === 401){
+      msg.innerText = 'Token ime-expire. Ingia tena...'; msg.style.color = '#ff6b6b';
+      setTimeout(()=>{ localStorage.removeItem('token'); location.href = '/login.html'; }, 800);
       return null;
     }
-    const d=await r.json().catch(()=>({}));
-    if(!r.ok){ showToast(d.error||d.message||('Hitilafu: '+r.status),false); return null; }
+    if(!r.ok){
+      msg.innerText = d.error || ('Error: ' + r.status); msg.style.color = '#ff6b6b';
+      return null;
+    }
     return d;
-  }catch(e){ showToast('Server haijibu - jaribu tena',false); return null; }
-}
-function val(id){ return document.getElementById(id)?.value||''; }
-function logout(){ localStorage.clear(); location.href='/login.html'; }
-function showSection(sec,btn,from){ currentSection=sec; document.querySelectorAll('.side-btn').forEach(b=>b.classList.remove('active')); document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); render(); window.scrollTo({top:0,behavior:'smooth'}); }
-async function load(){
-  DASH=await api('/api/dashboard');
-  if(!DASH) DASH={gyms:0,members:0,income:0,today:0,list:[]};
-  DASH.gyms=num(DASH.gyms); DASH.members=num(DASH.members); DASH.income=num(DASH.income); DASH.today=num(DASH.today); DASH.list=Array.isArray(DASH.list)?DASH.list:[];
-  if(user.role==='owner'){
-    const g=await api('/api/owner/gyms'); GYMS=Array.isArray(g)?g:[];
-    if(GYMS.length===0 && DASH.gymsList && Array.isArray(DASH.gymsList)) GYMS=DASH.gymsList;
-    const m=await api('/api/members'); if(Array.isArray(m)) ALL_MEMBERS=m;
-    if(ALL_MEMBERS.length===0 && DASH.list.length) ALL_MEMBERS=DASH.list.map(x=>({id:x.id,fullName:x.full_name||x.fullName,phone:x.phone,role:'MEMBER',status:x.status,plan:x.plan,gymId:x.gymId}));
-    const p=await api('/api/payments'); if(Array.isArray(p)) ALL_PAYMENTS=p;
-    if(ALL_PAYMENTS.length===0 && DASH.payments && Array.isArray(DASH.payments)) ALL_PAYMENTS=DASH.payments;
+  }catch(e){
+    msg.innerText = 'Server bado haijaamka. Subiri sek 60, refresh.'; msg.style.color = '#ff6b6b';
+    return null;
   }
-  document.getElementById('badgeMembers').innerText=DASH.members || ALL_MEMBERS.length; render();
 }
-function render(){
-  const c=document.getElementById('content'); if(!DASH){ c.innerHTML='Inapakia...'; return; }
-  if(user.role==='owner'){
-    if(currentSection==='gyms'){
-      c.innerHTML=`<div class="welcome"><h1>🏋️ Gym <span>Zilizoopo</span></h1><p>Thibitisha malipo, fungua Gym, ona siku zilobaki, mtumie Admin message</p></div><div class="form-card"><h3>🏋️ Gym Zote (${GYMS.length})</h3>${GYMS.length?GYMS.map((g,i)=>{
-        const days = num(g.daysLeft);
-        const cls = days<=0 ? 'gym-card expired' : days<=5 ? 'gym-card warning' : 'gym-card';
-        const txt = days<=0 ? '❌ Package IMEISHA - Gym IMEFUNGWA' : '⏳ Siku zilobaki: '+days+' • Inaisha: '+(g.packageEndDate||'-');
-        return `<div class="${cls}"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b style="font-size:16px">🏋️ ${g.name||'-'}</b><br><span style="font-size:12px;color:#888">👤 Admin: ${g.adminName||'-'} • 📞 ${g.adminPhone||'-'} • 📍 ${g.location||'Zanzibar'}</span><br><b style="font-size:13px;color:${days<=0?'#ff4444':days<=5?'#FF6B00':'#22c55e'}">${txt}</b><br><span style="font-size:12px">Status: ${g.status||'PENDING'} • ${g.warning||''}</span></div><span class="status ${days<=0?'bad':days<=5?'warn':'ok'}">${days<=0?'IMEISHA':days<=5?'KARIBU KUISHIA':'ACTIVE'}</span></div><div class="btn-row"><button class="btn btn-yellow" onclick="showSection('pay')">💰 Ona Malipo</button><button class="btn btn-green" onclick="remindAdmin('${g.adminPhone||''}','${(g.name||'').replace(/'/g,'')}','${days}','${g.packageEndDate||''}','${g.adminName||''}')">💬 Mtumie Message</button><button class="btn btn-dark" onclick="viewGym(${i})">👁️ View</button></div></div>`;
-      }).join(''):`<div class="empty"><div>🏋️</div>Hakuna Gym bado - Tengeneza Gym hapo chini</div>`}<div id="gymDetail"></div></div><div class="form-card"><h3>➕ Ongeza Gym Mpya + <span>Admin</span></h3><input id="gname" placeholder="Jina la Gym - Mfano: Power Gym"><input id="gloc" placeholder="Mahali - Mfano: Stone Town"><input id="aname" placeholder="Jina la Admin"><input id="aphone" placeholder="Simu ya Admin - 077..." inputmode="numeric"><input id="apass" type="password" placeholder="Password ya Admin"><button class="btn btn-yellow btn-full" onclick="createGym()">Tengeneza Gym →</button></div>`;
-      return;
-    }
-    if(currentSection==='members'){
-      c.innerHTML=`<div class="welcome"><h1>👥 Members <span>Wote - Gym Zote</span></h1><p>Jumla: ${ALL_MEMBERS.length || num(DASH.members)} • Kutoka Gym zote</p></div><div class="form-card"><input id="searchM" placeholder="🔍 Tafuta jina au simu..." oninput="filterMembers()"><div id="membersList">${renderMembersList(ALL_MEMBERS)}</div><div id="memberDetail"></div></div>`;
-      return;
-    }
-    if(currentSection==='pay'){
-      const total = ALL_PAYMENTS.reduce((s,p)=> s + num(p.amount), 0);
-      const pending = ALL_PAYMENTS.filter(p=> (p.status||'').toUpperCase()==='PENDING').length;
-      c.innerHTML=`<div class="welcome"><h1>💰 Malipo - <span>Gym Zote</span></h1><p>Jumla: <b>${total.toLocaleString()} TZS</b> • Malipo: ${ALL_PAYMENTS.length} • Yanayosubiri kuthibitishwa: ${pending}</p></div><div class="form-card"><h3>💰 Malipo ya Admin wa Kila Gym</h3>${ALL_PAYMENTS.length?ALL_PAYMENTS.map((p,i)=>`<div class="member-row"><div class="member-avatar">💰</div><div style="flex:1"><b>${p.gymName||p.plan||'Malipo'} - ${num(p.amount).toLocaleString()} TZS</b><div style="color:#888;font-size:12px">📞 ${p.phone||'-'} • Ref: ${p.reference||'-'} • Gym: ${p.gymName||p.gymId||'Zote'} • Admin: ${p.adminName||'-'}</div></div><span class="status ${p.status==='PENDING'?'warn':p.status==='APPROVED'?'ok':'bad'}">${p.status||'PENDING'}</span><button class="btn btn-yellow" style="width:auto;padding:10px 16px" onclick="viewPayment(${i})">👁️ View</button></div>`).join(''):`<div class="empty"><div>💰</div>Hakuna malipo bado</div>`}<div id="paymentDetail"></div></div>`;
-      return;
-    }
-    if(currentSection==='workout'){
-      c.innerHTML=`<div class="welcome"><h1>💪 <span>Workout</span></h1><p>Owner anaona muhtasari wa Gym zote</p></div><div class="form-card"><h3>📊 Muhtasari</h3><p>Gym: <b>${GYMS.length}</b> • Members: <b>${ALL_MEMBERS.length}</b> • Malipo: <b>${ALL_PAYMENTS.length}</b></p></div>`;
-      return;
-    }
-    if(currentSection==='progress'){
-      const expired = GYMS.filter(g=>num(g.daysLeft)<=0).length;
-      const soon = GYMS.filter(g=>num(g.daysLeft)>0 && num(g.daysLeft)<=5).length;
-      c.innerHTML=`<div class="welcome"><h1>📊 <span>Maendeleo ya Mfumo</span></h1><p>Gym zote, malipo na siku zilobaki</p></div><div class="grid"><div class="card"><div class="icon">🏋️</div><div class="label">Gym Zote</div><b>${GYMS.length}</b></div><div class="card"><div class="icon">👥</div><div class="label">Members</div><b>${ALL_MEMBERS.length}</b></div><div class="card"><div class="icon">💰</div><div class="label">Mapato</div><b>${ALL_PAYMENTS.reduce((s,p)=>s+num(p.amount),0).toLocaleString()} TZS</b></div><div class="card"><div class="icon">⚠️</div><div class="label">Zinazoisha Karibuni</div><b>${soon} • Zimeisha: ${expired}</b></div></div>`;
-      return;
-    }
-    c.innerHTML=`<div class="welcome"><h1>Karibu, <span>${user.name||user.fullName||''} 👑</span></h1><p>Wewe ni Owner wa mfumo. Thibitisha malipo ya Admin, fungua Gym, ona siku zilobaki.</p></div><div class="grid"><div class="card" onclick="showSection('gyms')"><div class="icon">🏋️</div><div class="label">Gym Zote</div><b>${num(DASH.gyms) || GYMS.length}</b><small>Bonyeza kuona →</small></div><div class="card" onclick="showSection('members')"><div class="icon">👥</div><div class="label">Members Wote</div><b>${ALL_MEMBERS.length || num(DASH.members)}</b><small>Bonyeza kuona →</small></div><div class="card" onclick="showSection('pay')"><div class="icon">💰</div><div class="label">Mapato Yote</div><b>${(ALL_PAYMENTS.reduce((s,p)=>s+num(p.amount),0) || num(DASH.income)).toLocaleString()} TZS</b><small>Bonyeza kuona →</small></div><div class="card" onclick="showSection('gyms')"><div class="icon">⏳</div><div class="label">Gym Zinazoisha</div><b>${GYMS.filter(g=>num(g.daysLeft)<=5).length}</b><small>Zinahitaji kumbusho</small></div></div><div class="form-card"><h3>➕ Ongeza Gym Mpya + <span>Admin</span></h3><input id="gname" placeholder="Jina la Gym - Mfano: Power Gym"><input id="gloc" placeholder="Mahali - Mfano: Stone Town"><input id="aname" placeholder="Jina la Admin"><input id="aphone" placeholder="Simu ya Admin - 077..." inputmode="numeric"><input id="apass" type="password" placeholder="Password ya Admin"><button class="btn btn-yellow btn-full" onclick="createGym()">Tengeneza Gym →</button></div><div class="form-card"><h3>🏋️ Gym Zilizoopo - Siku Zilobaki</h3>${GYMS.length?GYMS.map((g,i)=>{ const days=num(g.daysLeft); return `<div class="member-row"><div class="member-avatar">🏋️</div><div style="flex:1"><b>${g.name||'-'}</b><div style="color:#888;font-size:12px">${g.location||'Zanzibar'} • Admin: ${g.adminName||'-'} • ${days<=0?'❌ IMEISHA':'⏳ Siku: '+days}</div></div><button class="btn btn-green" style="width:auto;padding:10px 14px" onclick="remindAdmin('${g.adminPhone||''}','${(g.name||'').replace(/'/g,'')}','${days}','${g.packageEndDate||''}','${g.adminName||''}')">💬 Kumbusha</button><button class="btn btn-yellow" style="width:auto;padding:10px 16px" onclick="viewGym(${i})">👁️ View</button></div>`; }).join(''):'<p style="color:#999">Hakuna Gym bado - Tengeneza moja hapo juu</p>'}<div id="gymDetail"></div></div>`;
-    return;
+
+async function loadDashboard(){
+  const user = getUser();
+  const name = user.fullName || user.name || 'Mwanachama';
+  const role = (user.role || 'MEMBER').toUpperCase();
+  document.getElementById('welcomeName').innerText = 'Karibu, ' + name + ' 💪';
+  document.getElementById('welcomeSub').innerText = role + ' • Gym Zanzibar • Stone Town';
+  document.getElementById('userPill').innerText = '👤 ' + name;
+  document.getElementById('rolePill').innerText = role;
+
+  const d = await api('/api/dashboard');
+  if(!d) return;
+  document.getElementById('cGyms').innerText = d.gyms ?? 0;
+  document.getElementById('cMembers').innerText = d.members ?? 0;
+  document.getElementById('cIncome').innerText = Number(d.income || 0).toLocaleString() + ' TZS';
+  document.getElementById('cToday').innerText = d.today ?? 0;
+  document.getElementById('workoutText').innerText = '🏋️ Workout ya Leo: ' + (d.workout || 'Pushups 3x10, Squats 3x12, Plank 1 min');
+
+  allMembers = d.list || [];
+  renderMembers(allMembers);
+
+  const paySel = document.getElementById('payMember');
+  const woSel = document.getElementById('workoutMember');
+  paySel.innerHTML = ''; woSel.innerHTML = '';
+  allMembers.forEach(m=>{
+    const o1 = document.createElement('option'); o1.value = m.id; o1.textContent = (m.full_name || m.fullName || '') + ' - ' + (m.phone || '');
+    const o2 = o1.cloneNode(true);
+    paySel.appendChild(o1); woSel.appendChild(o2);
+  });
+  if(allMembers.length===0){
+    paySel.innerHTML = '<option value="">Hakuna Member</option>';
+    woSel.innerHTML = '<option value="">Hakuna Member</option>';
   }
-  if(user.role==='admin'||user.role==='coach'){
-    if(currentSection==='members'){ c.innerHTML=`<div class="welcome"><h1>👥 Members wa <span>Gym Yako</span></h1><p>Jumla: ${num(DASH.members)} • Leo wamefika: ${num(DASH.today)}</p></div><div class="form-card"><h3>➕ Sajili Member Mpya</h3><input id="mname" placeholder="Jina Kamili"><input id="mphone" placeholder="Simu - 077..." inputmode="numeric"><input id="mpass" placeholder="Password"><select id="mplan"><option>Mwezi 1</option><option>Wiki 1</option><option>Miezi 3</option></select><button class="btn btn-yellow btn-full" onclick="addMember()">Sajili Member →</button></div><div class="form-card"><h3>👥 Orodha ya Members</h3>${(DASH.list||[]).length?`<div class="table-wrap"><table><tr><th>ID</th><th>Jina</th><th>Simu</th><th>Plan</th><th>Inaisha</th><th>Status</th></tr>${DASH.list.map(m=>`<tr><td><b>#${m.id}</b></td><td>${m.full_name||'-'}</td><td>${m.phone||'-'}</td><td>${m.plan||'-'}</td><td>${m.end_date||'-'}</td><td><span class="status ${m.status==='Imeisha'?'bad':'ok'}">${m.status||'Active'}</span></td></tr>`).join('')}</table></div>`:`<div class="empty"><div>👥</div>Hakuna Member bado</div>`}</div>`; return; }
-    if(currentSection==='pay'){ c.innerHTML=`<div class="welcome"><h1>💰 <span>Malipo</span></h1><p>Mapato ya Gym yako: <b>${num(DASH.income).toLocaleString()} TZS</b></p></div><div class="form-card"><h3>💰 Rekodi Malipo</h3><input id="mid" placeholder="Member ID - Mfano: 5" inputmode="numeric"><input id="amt" placeholder="Kiasi - Mfano: 30000" inputmode="numeric"><button class="btn btn-yellow btn-full" onclick="pay()">✅ Rekodi Malipo →</button><p style="color:#888;font-size:12px;margin-top:8px">Muda wa Member utaongezwa siku 30 kiotomatiki.</p></div><div class="form-card"><h3>👥 Chagua Member kwa haraka</h3>${(DASH.list||[]).map(m=>`<div class="member-row"><div class="member-avatar">🏋️</div><div style="flex:1"><b>${m.full_name||'-'}</b><div style="color:#888;font-size:12px">ID: ${m.id} • ${m.plan||'-'} • ${m.status||''}</div></div><button class="btn btn-dark" onclick="document.getElementById('mid').value='${m.id}';window.scrollTo({top:0,behavior:'smooth'})">Chagua</button></div>`).join('')||'<p style="color:#999">Hakuna Member</p>'}</div>`; return; }
-    if(currentSection==='workout'){ c.innerHTML=`<div class="welcome"><h1>💪 <span>Workout Plan</span></h1><p>Tuma mpango wa mazoezi kwa Member</p></div><div class="form-card"><h3>💪 Tuma Workout</h3><input id="mid" placeholder="Member ID" inputmode="numeric"><input id="wtext" placeholder="Mfano: Pushups 3x10, Squats 3x12, Plank 1 min"><button class="btn btn-orange btn-full" onclick="workout()">Tuma Workout →</button></div><div class="form-card"><h3>👥 Members</h3>${(DASH.list||[]).map(m=>`<div class="member-row"><div class="member-avatar">🏋️</div><div style="flex:1"><b>${m.full_name||'-'}</b><div style="color:#888;font-size:12px">ID: ${m.id} • ${m.plan||'-'}</div></div><button class="btn btn-dark" onclick="document.getElementById('mid').value='${m.id}';window.scrollTo({top:0,behavior:'smooth'})">Chagua</button></div>`).join('')||'<p style="color:#999">Hakuna Member</p>'}</div>`; return; }
-    if(currentSection==='progress'){ c.innerHTML=`<div class="welcome"><h1>📊 <span>Maendeleo ya Gym</span></h1><p>Leo wamefika: <b>${num(DASH.today)}</b> • Members: <b>${num(DASH.members)}</b></p></div><div class="grid"><div class="card"><div class="icon">👥</div><div class="label">Members</div><b>${num(DASH.members)}</b></div><div class="card"><div class="icon">✅</div><div class="label">Leo Waliofika</div><b>${num(DASH.today)}</b></div><div class="card"><div class="icon">💰</div><div class="label">Mapato</div><b>${num(DASH.income).toLocaleString()} TZS</b></div></div><div class="form-card"><h3>📊 Ripoti ya Leo</h3><p style="color:#666;font-size:14px;line-height:1.8">Leo wamefika <b>${num(DASH.today)}</b> kati ya <b>${num(DASH.members)}</b> Members.<br>Mapato jumla: <b>${num(DASH.income).toLocaleString()} TZS</b></p></div>`; return; }
-    c.innerHTML=`<div class="welcome"><h1>Karibu, <span>${user.name||user.fullName||''} ${user.role==='admin'?'🛡️':'💪'}</span></h1><p>${user.role==='admin'?'Wewe ni Admin wa Gym hii. Simamia Kocha, Members na Mapato.':'Wewe ni Kocha. Fundisha Members, tuma Workout, rekodi mahudhurio.'}</p></div><div class="grid"><div class="card"><div class="icon">👥</div><div class="label">Members</div><b>${num(DASH.members)}</b><small>Wa Gym yako</small></div><div class="card"><div class="icon">✅</div><div class="label">Leo Waliofika</div><b>${num(DASH.today)}</b><small>Leo</small></div><div class="card"><div class="icon">💰</div><div class="label">Mapato</div><b>${num(DASH.income).toLocaleString()} TZS</b><small>Jumla</small></div><div class="card"><div class="icon">🏋️</div><div class="label">Hali</div><b>✅ Active</b><small>Gym inafanya kazi</small></div></div><div class="form-card"><h3>⚡ Haraka - <span>Fanya Sasa</span></h3><div class="btn-row"><button class="btn btn-yellow" onclick="showSection('members')">👥 Sajili Member</button><button class="btn btn-green" onclick="showSection('pay')">💰 Malipo</button><button class="btn btn-orange" onclick="showSection('workout')">💪 Workout</button></div></div>${user.role==='admin'?`<div class="form-card"><h3>➕ Ongeza Kocha</h3><input id="cname" placeholder="Jina la Kocha"><input id="cphone" placeholder="Simu - 077..." inputmode="numeric"><input id="cpass" placeholder="Password"><button class="btn btn-dark btn-full" onclick="addCoach()">Ongeza Kocha →</button></div>`:''}<div class="form-card"><h3>👥 Members wa Karibuni</h3>${(DASH.list||[]).slice(0,5).map(m=>`<div class="member-row"><div class="member-avatar">🏋️</div><div style="flex:1"><b>${m.full_name||'-'}</b><div style="color:#888;font-size:12px">${m.plan||'-'} • Inaisha: ${m.end_date||'-'}</div></div><span class="status ${m.status==='Imeisha'?'bad':'ok'}">${m.status||'Active'}</span></div>`).join('')||'<p style="color:#999">Hakuna Member bado</p>'}</div>`; return;
-  }
-  if(currentSection==='progress'){ const ws=num(DASH.member?.weight_start), wn=num(DASH.member?.weight_now), wg=num(DASH.member?.weight_goal||70); const pct=ws&&wn?Math.min(100,Math.max(0,Math.round(Math.abs(ws-wn)/Math.max(1,Math.abs(ws-wg))*100))):0; c.innerHTML=`<div class="welcome"><h1>📊 <span>Maendeleo Yangu</span></h1><p>Weka uzito wako kila wiki uone mabadiliko</p></div><div class="form-card"><h3>⚖️ Weka Uzito Wako</h3><input id="ws" type="number" placeholder="Uzito wa Kwanza - Mfano: 85"><input id="wn" type="number" placeholder="Uzito wa Sasa - Mfano: 78"><input id="wg" type="number" placeholder="Lengo - Mfano: 70"><button class="btn btn-yellow btn-full" onclick="saveProgress()">💾 Hifadhi Maendeleo →</button></div><div class="form-card"><h3>📊 Maendeleo Yako: ${pct}%</h3><div class="progress"><div style="width:${pct}%"></div></div><p style="color:#666;font-size:14px">Kwanza: <b>${ws||'-'} kg</b> • Sasa: <b>${wn||'-'} kg</b></p></div>`; return; }
-  if(currentSection==='workout'){ c.innerHTML=`<div class="welcome"><h1>💪 <span>Workout Yangu</span></h1><p>Mpango wako kutoka kwa Kocha</p></div><div class="form-card"><h3>💪 Leo Fanya Hii:</h3><p style="font-size:16px;line-height:1.8;background:#FFF8E1;padding:14px;border-radius:12px">${DASH.workout||'Hakuna mpango bado, muulize Kocha'}</p><a href="https://wa.me/255887387001?text=Habari%20Kocha!%20Nataka%20Workout%20Plan" target="_blank" class="btn btn-green btn-full">💬 Muulize Kocha WhatsApp</a></div>`; return; }
-  c.innerHTML=`<div class="welcome"><h1>Karibu, <span>${user.name||user.fullName||''} 🏋️</span></h1><p>Endelea kujenga mwili wako. Uko vizuri!</p></div><div class="grid"><div class="card"><div class="icon">📦</div><div class="label">Plan Yako</div><b>${DASH.member?.plan||'-'}</b></div><div class="card"><div class="icon">📅</div><div class="label">Inaisha</div><b style="font-size:18px">${DASH.member?.end_date||'-'}</b></div><div class="card"><div class="icon">⚖️</div><div class="label">Uzito Sasa</div><b>${num(DASH.member?.weight_now)} kg</b></div><div class="card"><div class="icon">🎯</div><div class="label">Hali</div><b>✅ Active</b></div></div><div class="form-card"><h3>💪 Workout Plan Yako</h3><p style="font-size:15px;line-height:1.8;background:#FFF8E1;padding:14px;border-radius:12px">${DASH.workout||'Hakuna mpango bado, muulize Kocha'}</p><div class="btn-row"><button class="btn btn-yellow" onclick="showSection('workout')">💪 Ona Workout</button><button class="btn btn-green" onclick="showSection('progress')">📊 Maendeleo</button></div></div><div class="form-card"><h3>💰 Lipia Mwezi Mpya</h3><p style="color:#666;font-size:14px">Muda wako unaisha: <b>${DASH.member?.end_date||'-'}</b></p><button class="btn btn-orange btn-full" onclick="location.href='/index.html'">💰 Lipia Sasa →</button></div>`;
 }
-function renderMembersList(list){
-  if(!list || !list.length) return '<div class="empty"><div>👥</div>Hakuna Member bado</div>';
-  return list.map((m,i)=>`<div class="member-row"><div class="member-avatar">🏋️</div><div style="flex:1"><b>${m.fullName||m.full_name||m.name||'-'}</b><div style="color:#888;font-size:12px">📞 ${m.phone||'-'} • ${m.role||'MEMBER'} • Gym: ${m.gymId||m.gym_id||'Zote'} • ${m.status||'Active'}</div></div><button class="btn btn-yellow" style="width:auto;padding:10px 16px" onclick="viewMember(${i})">👁️ View</button></div>`).join('');
+
+function renderMembers(list){
+  const tbody = document.getElementById('memberList');
+  if(!list || list.length===0){ tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#888">Hakuna Members bado</td></tr>'; return; }
+  tbody.innerHTML = list.map(m=>{
+    const st = (m.status || 'ACTIVE').toUpperCase();
+    return `<tr><td><b>${m.full_name || m.fullName || ''}</b></td><td>${m.phone || ''}</td><td>${m.plan || 'Mwezi 1'}</td><td><span class="badge badge-${st}">${st}</span></td><td>${m.end_date || m.endDate || '-'}</td><td><button class="pay-btn" onclick="quickPay(${m.id})">Lipa 💰</button></td></tr>`;
+  }).join('');
 }
+
 function filterMembers(){
-  const q=(document.getElementById('searchM')?.value||'').toLowerCase();
-  const filtered=ALL_MEMBERS.filter(m=> (m.fullName||m.full_name||'').toLowerCase().includes(q) || (m.phone||'').includes(q));
-  document.getElementById('membersList').innerHTML=renderMembersList(filtered);
+  const q = document.getElementById('search').value.toLowerCase();
+  renderMembers(allMembers.filter(m=> ((m.full_name||m.fullName||'')+' '+(m.phone||'')).toLowerCase().includes(q)));
 }
-function viewMember(i){
-  const m=ALL_MEMBERS[i]; if(!m) return;
-  document.getElementById('memberDetail').innerHTML=`<div class="detail-box"><h3>👤 ${m.fullName||m.full_name||'-'}</h3><p><b>Simu:</b> ${m.phone||'-'}</p><p><b>Role:</b> ${m.role||'MEMBER'}</p><p><b>Gym ID:</b> ${m.gymId||m.gym_id||'Zote'}</p><p><b>Status:</b> ${m.status||'Active'}</p><p><b>Plan:</b> ${m.plan||'-'}</p><button class="btn btn-dark btn-full" onclick="document.getElementById('memberDetail').innerHTML=''">Funga</button></div>`;
-  document.getElementById('memberDetail').scrollIntoView({behavior:'smooth'});
+
+function quickPay(id){
+  document.getElementById('payMember').value = id;
+  showPanel('pay');
 }
-function viewGym(i){
-  const g=GYMS[i]; if(!g) return;
-  const days=num(g.daysLeft);
-  const membersInGym=ALL_MEMBERS.filter(m=> String(m.gymId||m.gym_id)===String(g.id)).length;
-  const paysInGym=ALL_PAYMENTS.filter(p=> String(p.gymId||p.gym_id)===String(g.id));
-  const totalPays=paysInGym.reduce((s,p)=>s+num(p.amount),0);
-  document.getElementById('gymDetail').innerHTML=`<div class="detail-box"><h3>🏋️ ${g.name||'-'}</h3><p><b>Mahali:</b> ${g.location||'Zanzibar'}</p><p><b>Gym ID:</b> ${g.id||'-'}</p><p><b>Admin:</b> ${g.adminName||'-'} • ${g.adminPhone||'-'}</p><p><b>Members:</b> ${num(g.members) || membersInGym}</p><p><b>Malipo ya Gym hii:</b> ${paysInGym.length} • <b>${totalPays.toLocaleString()} TZS</b></p><p><b>Package:</b> ${days<=0?'❌ IMEISHA': '⏳ Siku '+days+' zilobaki • Inaisha '+ (g.packageEndDate||'-')}</p><p><b>Status:</b> ${g.status||'PENDING'}</p><div class="btn-row"><button class="btn btn-yellow" onclick="showSection('members')">👥 Ona Members</button><button class="btn btn-green" onclick="showSection('pay')">💰 Ona Malipo</button><button class="btn btn-green" onclick="remindAdmin('${g.adminPhone||''}','${(g.name||'').replace(/'/g,'')}','${days}','${g.packageEndDate||''}','${g.adminName||''}')">💬 Mtumie Message</button></div><button class="btn btn-dark btn-full" onclick="document.getElementById('gymDetail').innerHTML=''">Funga</button></div>`;
-  document.getElementById('gymDetail').scrollIntoView({behavior:'smooth'});
+
+async function doPay(){
+  const msg = document.getElementById('msg');
+  const member_id = document.getElementById('payMember').value;
+  const amount = document.getElementById('payAmount').value;
+  if(!member_id){ msg.innerText = 'Chagua Member kwanza'; return; }
+  const d = await api('/api/pay', 'POST', { member_id: Number(member_id), amount: Number(amount) });
+  if(d){ msg.innerText = d.message || '✅ Malipo yamepokelewa!'; msg.style.color = '#22c55e'; loadDashboard(); }
 }
-function viewPayment(i){
-  const p=ALL_PAYMENTS[i]; if(!p) return;
-  document.getElementById('paymentDetail').innerHTML=`<div class="detail-box"><h3>🧾 Malipo #${p.id||i+1}</h3><p><b>Gym:</b> ${p.gymName||p.gymId||'Zote'}</p><p><b>Admin:</b> ${p.adminName||'-'} • ${p.phone||'-'}</p><p><b>Plan:</b> ${p.plan||'-'}</p><p><b>Kiasi:</b> ${num(p.amount).toLocaleString()} TZS</p><p><b>Reference:</b> ${p.reference||'-'}</p><p><b>Status:</b> ${p.status||'PENDING'}</p><p><b>Tarehe:</b> ${p.createdAt||p.created_at||'-'}</p><div class="btn-row"><button class="btn btn-green" onclick="changePaymentStatus(${p.id},'APPROVED')">✅ Thibitisha - Fungua Gym + Siku 30</button><button class="btn btn-orange" onclick="changePaymentStatus(${p.id},'REJECTED')">❌ Kataa</button></div><button class="btn btn-dark btn-full" onclick="document.getElementById('paymentDetail').innerHTML=''">Funga</button></div>`;
-  document.getElementById('paymentDetail').scrollIntoView({behavior:'smooth'});
+
+async function sendWorkout(){
+  const msg = document.getElementById('msg');
+  const member_id = document.getElementById('workoutMember').value;
+  const plan_text = document.getElementById('workoutTextInput').value.trim();
+  if(!member_id || !plan_text){ msg.innerText = 'Chagua Member na andika Workout'; return; }
+  const d = await api('/api/workout', 'POST', { member_id: Number(member_id), plan_text });
+  if(d){ msg.innerText = d.message || '✅ Workout imetumwa!'; msg.style.color = '#22c55e'; }
 }
-async function changePaymentStatus(id,status){
-  if(!id){ showToast('Haina ID',false); return; }
-  const r=await api('/api/payments/'+id+'/status','PUT',{status});
-  if(r){ showToast(r.message || '✅ Imethibitishwa!'); load(); }
+
+async function saveProgress(){
+  const msg = document.getElementById('msg');
+  const d = await api('/api/progress', 'POST', { weightStart: document.getElementById('wStart').value, weightNow: document.getElementById('wNow').value, weightGoal: document.getElementById('wGoal').value });
+  if(d){ msg.innerText = d.message || '✅ Imehifadhiwa!'; msg.style.color = '#22c55e'; }
 }
-function remindAdmin(phone, gymName, daysLeft, endDate, adminName){
-  if(!phone){ alert('Gym hii haina namba ya Admin'); return; }
-  let cleanPhone = String(phone).replace(/[^0-9]/g,'');
-  if(cleanPhone.startsWith('0')) cleanPhone = '255' + cleanPhone.substring(1);
-  let msg = '';
-  const name = adminName || gymName || 'Admin';
-  if(Number(daysLeft) <= 0){
-    msg = `Habari ${name}! Package yako ya ${gymName} - GYM ZANZIBAR IMEISHA. Gym yako imefungwa. Tafadhali lipia sasa ili tufungue tena. Asante!`;
-  } else if(Number(daysLeft) <= 5){
-    msg = `Habari ${name}! Kumbusho: Package yako ya ${gymName} - GYM ZANZIBAR inabaki siku ${daysLeft} tu. Inaisha tarehe ${endDate}. Tafadhali lipia kabla haijaisha ili Gym isiwe imefungwa. Asante!`;
-  } else {
-    msg = `Habari ${name}! Kumbusho: Package yako ya ${gymName} - GYM ZANZIBAR inabaki siku ${daysLeft}. Inaisha ${endDate}. Asante kwa kutumia mfumo wetu!`;
-  }
-  window.open('https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg), '_blank');
+
+async function addCoach(){
+  const msg = document.getElementById('msg');
+  const full_name = document.getElementById('coachName').value.trim();
+  const phone = document.getElementById('coachPhone').value.trim();
+  const password = document.getElementById('coachPass').value || '123456';
+  if(!full_name || !phone){ msg.innerText = 'Jaza Jina na Simu ya Kocha'; return; }
+  const d = await api('/api/coach', 'POST', { full_name, phone, password });
+  if(d){ msg.innerText = d.message || '✅ Kocha ameongezwa!'; msg.style.color = '#22c55e'; }
 }
-async function createGym(){
-  const gname = val('gname').trim();
-  const gloc = val('gloc').trim() || 'Zanzibar';
-  const aname = val('aname').trim() || 'Admin';
-  const aphone = val('aphone').trim();
-  const apass = val('apass').trim() || '123456';
-  if(!gname){ showToast('Jaza Jina la Gym kwanza', false); return; }
-  if(!aphone || aphone.length < 10){ showToast('Simu ya Admin si sahihi - mfano 077...', false); return; }
-  showToast('Inatengeneza Gym... ⏳', true);
-  const r = await api('/api/owner/create-gym','POST',{gymName:gname, location:gloc, adminName:aname, adminPhone:aphone, adminPass:apass});
-  if(r){ showToast('✅ Gym imetengenezwa!'); load(); }
-}
-async function addMember(){ if(!val('mname')||!val('mphone')){ showToast('Jaza Jina na Simu',false); return; } const r=await api('/api/members','POST',{full_name:val('mname'),phone:val('mphone'),password:val('mpass')||'123456',plan:val('mplan')}); if(r){ showToast('✅ Member amesajiliwa!'); load(); } }
-async function addCoach(){ if(!val('cname')||!val('cphone')){ showToast('Jaza Jina na Simu ya Kocha',false); return; } const r=await api('/api/coach','POST',{full_name:val('cname'),phone:val('cphone'),password:val('cpass')||'123456'}); if(r){ showToast('✅ Kocha ameongezwa!'); load(); } }
-async function pay(){ if(!val('mid')||!val('amt')){ showToast('Jaza Member ID na Kiasi',false); return; } const r=await api('/api/pay','POST',{member_id:Number(val('mid')),amount:Number(val('amt'))}); if(r){ showToast('✅ Malipo yamepokelewa!'); load(); } }
-async function workout(){ if(!val('mid')||!val('wtext')){ showToast('Jaza Member ID na Workout',false); return; } const r=await api('/api/workout','POST',{member_id:Number(val('mid')),plan_text:val('wtext')}); if(r){ showToast('✅ Workout imetumwa!'); } }
-async function saveProgress(){ const r=await api('/api/progress','POST',{weightStart:Number(val('ws')),weightNow:Number(val('wn')),weightGoal:Number(val('wg'))}); if(r){ showToast('✅ Imehifadhiwa!'); load(); } }
-load();
-</script></body></html>
+
+loadDashboard();
+</script>
+</body>
+</html>
