@@ -1,39 +1,51 @@
 package com.gym.security;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
-import java.security.Key;
-import java.util.*;
+import java.util.Date;
 
 @Component
 public class JwtUtil {
-  // ✅ Key ya kudumu - usibadilishe baada ya kuanza kutumia, Token zote za zamani zitakufa
-  private final Key key = Keys.hmacShaKeyFor("GymZanzibarSecretKey2026GymZanzibarSecretKey2026".getBytes(StandardCharsets.UTF_8));
-  private final long EXP = 1000L*60*60*24*7; // siku 7
+  @Value("${jwt.secret:GymZanzibarSecretKey2026SuperStrong1234567890GymZanzibar}")
+  private String secret;
+  @Value("${jwt.expiration:86400000}")
+  private long expiration;
 
+  private SecretKey key(){
+    String s = (secret == null || secret.length() < 32)
+      ? "GymZanzibarSecretKey2026SuperStrong1234567890GymZanzibar" : secret;
+    return Keys.hmacShaKeyFor(s.getBytes(StandardCharsets.UTF_8));
+  }
+
+  // ✅ generate(Long, Long, String, String) - Sawa na AuthController
   public String generate(Long userId, Long gymId, String role, String fullName){
-    Map<String,Object> c = new HashMap<>();
-    c.put("role", role==null?"":role);
-    c.put("gymId", gymId);
-    c.put("gym_id", gymId);
-    c.put("name", fullName==null?"":fullName);
     return Jwts.builder()
-      .setClaims(c)
-      .setSubject(String.valueOf(userId))
-      .setIssuedAt(new Date())
-      .setExpiration(new Date(System.currentTimeMillis()+EXP))
-      .signWith(key).compact();
+      .subject(String.valueOf(userId == null ? 0 : userId))
+      .claim("role", role == null ? "MEMBER" : role)
+      .claim("gymId", gymId == null ? 0 : gymId)
+      .claim("name", fullName == null ? "" : fullName)
+      .issuedAt(new Date())
+      .expiration(new Date(System.currentTimeMillis() + expiration))
+      .signWith(key())
+      .compact();
   }
-
-  private Claims parse(String t){
-    return Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(t).getBody();
+  public boolean validate(String token){
+    try{ Jwts.parser().verifyWith(key()).build().parseSignedClaims(token); return true; }
+    catch(Exception e){ return false; }
   }
-  public boolean validate(String t){ try{ parse(t); return true; }catch(Exception e){ return false; } }
-  public Long getUserId(String t){ return Long.valueOf(parse(t).getSubject()); }
-  public String getRole(String t){ Object r=parse(t).get("role"); return r==null?"":r.toString(); }
-  public Long getGymId(String t){
-    Object g=parse(t).get("gymId"); if(g==null) g=parse(t).get("gym_id"); if(g==null) return null;
-    try{ return Long.valueOf(g.toString()); }catch(Exception e){ return null; }
+  public Long getUserId(String token){
+    try{ return Long.parseLong(Jwts.parser().verifyWith(key()).build().parseSignedClaims(token).getPayload().getSubject()); }
+    catch(Exception e){ return 0L; }
+  }
+  public String getRole(String token){
+    try{ Object r = Jwts.parser().verifyWith(key()).build().parseSignedClaims(token).getPayload().get("role"); return r == null ? "MEMBER" : String.valueOf(r); }
+    catch(Exception e){ return "MEMBER"; }
+  }
+  public Long getGymId(String token){
+    try{ Object g = Jwts.parser().verifyWith(key()).build().parseSignedClaims(token).getPayload().get("gymId"); return g == null ? 0L : Long.parseLong(String.valueOf(g)); }
+    catch(Exception e){ return 0L; }
   }
 }
