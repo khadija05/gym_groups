@@ -31,12 +31,7 @@ input:focus{border-color:#FFD400}
 #msg{text-align:center;font-size:13px;margin-top:12px;min-height:18px;color:#ff6b6b;line-height:1.5}
 .demo{background:#FFF8E1;color:#222;padding:12px;border-radius:14px;font-size:12px;line-height:1.7;margin-top:14px;text-align:center}
 .footer{text-align:center;padding:16px;color:#666;font-size:12px;border-top:1px solid #222}
-@media(max-width:600px){
-  .top{padding:10px 12px}.logo{font-size:17px}
-  .center{padding:14px 12px;align-items:flex-start;padding-top:22px}
-  .box{padding:20px 16px;border-radius:20px}.box-logo{font-size:44px}.box h2{font-size:20px}
-  .tabs button{padding:10px;font-size:13px}input{padding:13px;font-size:16px}.btn{padding:14px;font-size:14px}
-}
+@media(max-width:600px){.top{padding:10px 12px}.logo{font-size:17px}.center{padding:14px 12px;align-items:flex-start;padding-top:22px}.box{padding:20px 16px;border-radius:20px}.box-logo{font-size:44px}.box h2{font-size:20px}.tabs button{padding:10px;font-size:13px}input{padding:13px;font-size:16px}.btn{padding:14px;font-size:14px}}
 @media(max-width:360px){.logo{font-size:15px}.box{padding:18px 12px}.box h2{font-size:18px}}
 </style>
 </head>
@@ -70,10 +65,7 @@ input:focus{border-color:#FFD400}
     <button class="btn btn-yellow" onclick="register()">JISAJILI →</button>
   </div>
   <p id="msg"></p>
-  <div class="demo">
-    <b>Una shida kuingia?</b><br>
-    <span style="font-size:11px;color:#888">Wasiliana na Msimamizi wa Gym kwa WhatsApp.</span>
-  </div>
+  <div class="demo"><b>Una shida kuingia?</b><br><span style="font-size:11px;color:#888">Wasiliana na Msimamizi wa Gym kwa WhatsApp.</span></div>
 </div></div>
 <div class="footer">© 2026 Gym Zanzibar • Stone Town • Mjini Magharibi • Forodhani</div>
 <script>
@@ -87,23 +79,15 @@ function showTab(t){
 }
 async function testBackend(){
   const msg = document.getElementById('msg');
-  msg.innerText = 'Inajaribu Backend... ⏳ (Render ikilala inachukua sek 50)';
-  msg.style.color = '#22c55e';
+  msg.innerText = 'Inajaribu Backend... ⏳ (Render ikilala inachukua sek 50)'; msg.style.color = '#22c55e';
   try{
     const r = await fetch(API_URL + '/api/auth/ping');
     const text = await r.text();
     console.log('TEST STATUS:', r.status, text);
-    if(r.status === 404 || r.status === 403){
-      msg.innerText = '❌ Backend bado haijaamka / inazuia. Subiri sek 30 jaribu tena.';
-      msg.style.color = '#ff6b6b';
-      return;
-    }
-    msg.innerText = '✅ Backend inafanya kazi! Sasa ingia na akaunti yako.';
-    msg.style.color = '#22c55e';
-  }catch(e){
-    msg.innerText = 'Server bado haijaamka. Subiri sekunde 60, refresh, jaribu tena.';
-    msg.style.color = '#ff6b6b';
-  }
+    if(r.status === 404 || r.status === 403){ msg.innerText = '❌ Backend bado haijaamka / inazuia. Subiri sek 30 jaribu tena.'; msg.style.color = '#ff6b6b'; return; }
+    if(r.status === 500){ msg.innerText = '❌ Backend inatoa 500 - Angalia Render Logs'; msg.style.color = '#ff6b6b'; return; }
+    msg.innerText = '✅ Backend inafanya kazi! Sasa ingia na akaunti yako.'; msg.style.color = '#22c55e';
+  }catch(e){ msg.innerText = 'Server bado haijaamka. Subiri sekunde 60, refresh, jaribu tena.'; msg.style.color = '#ff6b6b'; }
 }
 async function login(){
   const phone = document.getElementById('phone').value.trim();
@@ -114,41 +98,22 @@ async function login(){
   try{
     const controller = new AbortController();
     const timeout = setTimeout(()=>controller.abort(), 60000);
-    const r = await fetch(API_URL + '/api/auth/login', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({phone,password}),
-      signal:controller.signal
-    });
+    const r = await fetch(API_URL + '/api/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({phone,password}), signal:controller.signal });
     clearTimeout(timeout);
     const text = await r.text();
     console.log('LOGIN STATUS:', r.status, 'BODY:', text);
-    let d = {};
-    try{ d = JSON.parse(text); }catch(e){}
-    if(!r.ok){
-      msg.innerText = d.error || d.message || ('Error: ' + r.status);
-      msg.style.color = '#ff6b6b';
-      return;
-    }
-    const user = d.user || d;
-    if(d.token) localStorage.setItem('token', d.token);
+    let d = {}; try{ d = JSON.parse(text); }catch(e){}
+    if(!r.ok){ msg.innerText = d.error || d.message || ('Error: ' + r.status); msg.style.color = '#ff6b6b'; return; }
+    // ✅ FIX: Backend inarudisha token na user FLAT, sio ndani ya d.user
+    const token = d.token;
+    if(token) localStorage.setItem('token', token);
+    const user = { id: d.id, fullName: d.fullName, name: d.fullName, phone: d.phone, role: d.role, gymId: d.gymId, gym_id: d.gymId, status: d.status };
     localStorage.setItem('user', JSON.stringify(user));
-    localStorage.setItem('role', user.role || '');
+    localStorage.setItem('role', (user.role||'').toLowerCase());
     if(user.gymId) localStorage.setItem('gymId', user.gymId);
-    if(user.gym_id) localStorage.setItem('gymId', user.gym_id);
     msg.innerText = '✅ Umeingia! Inakupeleka...'; msg.style.color = '#22c55e';
-    setTimeout(()=>{
-      let role = (user.role||'').toLowerCase();
-      if(role === 'trainer') role = 'coach';
-      localStorage.setItem('role', role);
-      user.role = role;
-      localStorage.setItem('user', JSON.stringify(user));
-      location.href = '/dashboard.html';
-    }, 700);
-  }catch(e){
-    msg.innerText = 'Server bado haijaamka. Subiri sekunde 60, refresh ukurasa, jaribu tena.';
-    msg.style.color = '#ff6b6b';
-  }
+    setTimeout(()=>{ let role = (user.role||'').toLowerCase(); if(role === 'trainer') role = 'coach'; localStorage.setItem('role', role); user.role = role; localStorage.setItem('user', JSON.stringify(user)); location.href = '/dashboard.html'; }, 700);
+  }catch(e){ msg.innerText = 'Server bado haijaamka. Subiri sekunde 60, refresh ukurasa, jaribu tena.'; msg.style.color = '#ff6b6b'; }
 }
 async function register(){
   const fullName = document.getElementById('rName').value.trim();
@@ -158,26 +123,13 @@ async function register(){
   if(!fullName || !phone || !password){ msg.innerText='Jaza taarifa zote'; msg.style.color='#ff6b6b'; return; }
   msg.innerText='Inajisajili... ⏳'; msg.style.color='#22c55e';
   try{
-    const r = await fetch(API_URL + '/api/auth/register', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({fullName, full_name: fullName, phone, password})
-    });
+    const r = await fetch(API_URL + '/api/auth/register', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({fullName, full_name: fullName, phone, password}) });
     const text = await r.text();
-    let d = {};
-    try{ d = JSON.parse(text); }catch(e){}
-    if(!r.ok){
-      msg.innerText = d.error || d.message || 'Imeshindikana kujisajili';
-      msg.style.color = '#ff6b6b';
-      return;
-    }
+    let d = {}; try{ d = JSON.parse(text); }catch(e){}
+    if(!r.ok){ msg.innerText = d.error || d.message || 'Imeshindikana kujisajili'; msg.style.color = '#ff6b6b'; return; }
     msg.innerText = '✅ Umejisajili! Ingia sasa'; msg.style.color = '#22c55e';
-    showTab('login');
-    document.getElementById('phone').value = phone;
-  }catch(e){
-    msg.innerText = 'Server bado haijaamka. Subiri sekunde 60, refresh, jaribu tena.';
-    msg.style.color = '#ff6b6b';
-  }
+    showTab('login'); document.getElementById('phone').value = phone;
+  }catch(e){ msg.innerText = 'Server bado haijaamka. Subiri sekunde 60, refresh, jaribu tena.'; msg.style.color = '#ff6b6b'; }
 }
 document.getElementById('pass').addEventListener('keydown', e=>{ if(e.key==='Enter') login(); });
 document.getElementById('rPass').addEventListener('keydown', e=>{ if(e.key==='Enter') register(); });
