@@ -6,8 +6,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.cors.*;
-import java.util.List;
 
 @Configuration
 public class SecurityConfig {
@@ -16,20 +14,13 @@ public class SecurityConfig {
 
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-    http.csrf(csrf -> csrf.disable())
-      .cors(cors -> cors.configurationSource(request -> {
-        CorsConfiguration c = new CorsConfiguration();
-        c.setAllowedOriginPatterns(List.of("*"));
-        c.setAllowedMethods(List.of("*"));
-        c.setAllowedHeaders(List.of("*"));
-        // ✅ TUMEBADILISHA HAPA: false badala ya true - Hii ndio inaondoa kabisa kosa lako
-        // Kwa sababu Frontend yako iko kwenye domain moja na Backend, huhitaji credentials ya CORS
-        c.setAllowCredentials(false);
-        return c;
-      }))
+    http
+      .csrf(csrf -> csrf.disable())
+      // ✅ ZIMA CORS KABISA - Frontend na Backend ziko domain moja, huhitaji CORS
+      .cors(cors -> cors.disable())
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(auth -> auth
-        .requestMatchers("/api/auth/**", "/api/ping", "/ping", "/", "/index.html", "/login.html", "/dashboard.html", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
+        .requestMatchers("/api/auth/**", "/api/ping", "/ping", "/", "/index.html", "/login.html", "/dashboard.html", "/register.html", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
         .anyRequest().authenticated()
       )
       .exceptionHandling(ex -> ex.authenticationEntryPoint((req,res,e) -> {
