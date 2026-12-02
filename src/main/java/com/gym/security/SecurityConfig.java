@@ -19,11 +19,12 @@ public class SecurityConfig {
     http.csrf(csrf -> csrf.disable())
       .cors(cors -> cors.configurationSource(request -> {
         CorsConfiguration c = new CorsConfiguration();
-        // ✅ HAPA NDIPO LILIPOKUWA KOSA - LAZIMA IWE PATTERNS
         c.setAllowedOriginPatterns(List.of("*"));
         c.setAllowedMethods(List.of("*"));
         c.setAllowedHeaders(List.of("*"));
-        c.setAllowCredentials(true);
+        // ✅ TUMEBADILISHA HAPA: false badala ya true - Hii ndio inaondoa kabisa kosa lako
+        // Kwa sababu Frontend yako iko kwenye domain moja na Backend, huhitaji credentials ya CORS
+        c.setAllowCredentials(false);
         return c;
       }))
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
