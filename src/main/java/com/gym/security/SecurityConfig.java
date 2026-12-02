@@ -13,11 +13,13 @@ import java.util.List;
 public class SecurityConfig {
   private final JwtFilter jwtFilter;
   public SecurityConfig(JwtFilter j){ this.jwtFilter = j; }
+
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http.csrf(csrf -> csrf.disable())
       .cors(cors -> cors.configurationSource(request -> {
         CorsConfiguration c = new CorsConfiguration();
+        // ✅ HAPA NDIPO LILIPOKUWA KOSA - LAZIMA IWE PATTERNS
         c.setAllowedOriginPatterns(List.of("*"));
         c.setAllowedMethods(List.of("*"));
         c.setAllowedHeaders(List.of("*"));
@@ -26,7 +28,7 @@ public class SecurityConfig {
       }))
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(auth -> auth
-        .requestMatchers("/api/auth/**", "/api/ping", "/", "/index.html", "/login.html", "/dashboard.html", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
+        .requestMatchers("/api/auth/**", "/api/ping", "/ping", "/", "/index.html", "/login.html", "/dashboard.html", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
         .anyRequest().authenticated()
       )
       .exceptionHandling(ex -> ex.authenticationEntryPoint((req,res,e) -> {
@@ -36,6 +38,7 @@ public class SecurityConfig {
       .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
     return http.build();
   }
+
   @Bean
   public PasswordEncoder passwordEncoder(){ return new BCryptPasswordEncoder(); }
 }
