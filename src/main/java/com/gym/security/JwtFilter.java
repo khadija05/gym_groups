@@ -26,9 +26,6 @@ public class JwtFilter extends OncePerRequestFilter {
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws ServletException, IOException {
 
-    // ❌ USIWEKE CORS HAPA - Imeshamishwa kwenye SecurityConfig
-    // Kama ulikuwa na response.setHeader("Access-Control...") hapa, imeondolewa
-
     // Ruhusu OPTIONS (preflight) kupita bila Token
     if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
       chain.doFilter(request, response);
