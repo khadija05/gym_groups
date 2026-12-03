@@ -1,149 +1,127 @@
 <!DOCTYPE html>
-<html lang="sw">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ingia - Gym Zanzibar</title>
+<html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Ingia - Gym Zanzibar</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
-  body{background:#0f172a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
-  .card{background:#fff;width:100%;max-width:400px;border-radius:16px;padding:28px;box-shadow:0 20px 40px rgba(0,0,0,.4)}
-  .logo{text-align:center;margin-bottom:20px}
-  .logo span{font-size:48px}
-  .logo h1{font-size:26px;color:#0f172a;margin-top:6px}
-  .logo p{color:#64748b;font-size:14px;margin-top:4px}
-  label{display:block;font-size:13px;font-weight:600;color:#334155;margin:14px 0 6px}
-  input{width:100%;padding:13px 14px;border:2px solid #e2e8f0;border-radius:10px;font-size:15px;outline:none}
-  input:focus{border-color:#f59e0b}
-  .pass-wrap{position:relative}
-  .pass-wrap button{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px}
-  .btn{width:100%;background:#f59e0b;color:#fff;border:none;padding:14px;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;margin-top:20px}
-  .btn:disabled{opacity:.6;cursor:not-allowed}
-  .btn:hover{background:#d97706}
-  #msg{display:none;margin-top:14px;padding:12px;border-radius:10px;font-size:14px;text-align:center}
-  #msg.err{display:block;background:#fee2e2;color:#991b1b}
-  #msg.ok{display:block;background:#dcfce7;color:#166534}
-  .links{text-align:center;margin-top:16px;font-size:14px;color:#64748b}
-  .links a{color:#f59e0b;font-weight:700;text-decoration:none}
-  .demo{margin-top:18px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px;text-align:center;font-size:13px;color:#92400e;line-height:1.6}
-  .demo b{color:#78350f}
-  .back{text-align:center;margin-top:14px}
-  .back a{color:#94a3b8;font-size:13px;text-decoration:none}
-</style>
-</head>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system}
+body{background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px}
+.box{background:#1e293b;padding:26px;border-radius:18px;width:100%;max-width:400px;box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.logo{text-align:center;margin-bottom:16px}.logo b{font-size:28px}.logo p{color:#94a3b8;font-size:13px;margin-top:4px}
+input,select{width:100%;padding:13px;border-radius:11px;border:1px solid #334155;background:#0f172a;color:#fff;margin:7px 0;font-size:15px}
+button{width:100%;padding:14px;border:0;border-radius:11px;background:#22c55e;color:#fff;font-weight:700;cursor:pointer;margin-top:10px;font-size:15px}
+button:active{transform:scale(.98)}
+.btn-ghost{background:transparent;border:1px solid #334155;color:#fff}
+.link{text-align:center;margin-top:14px;font-size:14px;color:#94a3b8}
+.link a{color:#22c55e;text-decoration:none;font-weight:600;cursor:pointer}
+#msg,#regMsg{margin-top:10px;font-size:14px;text-align:center;min-height:20px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1;background:#0f172a;color:#94a3b8;border:1px solid #334155}
+.tabs button.active{background:#22c55e;color:#fff;border-color:#22c55e}
+/* ✅ MODAL YA REGISTER */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);align-items:flex-start;justify-content:center;z-index:99;overflow-y:auto;padding:16px 10px}
+.modal.open{display:flex}
+.modal-box{background:#1e293b;padding:24px;border-radius:18px;width:100%;max-width:420px;margin:auto;position:relative}
+.modal-box h2{margin-bottom:4px}.modal-box p{color:#94a3b8;font-size:13px;margin-bottom:10px}
+.close{position:absolute;top:12px;right:14px;background:#334155;border:0;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;padding:0}
+@media(max-width:420px){.box{padding:20px 16px}.modal-box{padding:20px 16px}}
+</style></head>
 <body>
 
-<div class="card">
-  <div class="logo">
-    <span>🏋️</span>
-    <h1>Gym Zanzibar</h1>
-    <p>Karibu tena! Ingia kuendelea</p>
-  </div>
+<!-- ✅ LOGIN BOX -->
+<div class="box">
+  <div class="logo"><b>💪 GYM ZANZIBAR</b><p>Karibu tena! Ingia kuendelea</p></div>
 
-  <label>Namba ya Simu</label>
-  <input id="phone" type="tel" placeholder="0770000000" value="0770000000" autocomplete="username">
+  <label style="font-size:13px;color:#94a3b8">Namba ya Simu</label>
+  <input id="phone" placeholder="Mfano: 0770000000" inputmode="tel">
+  <label style="font-size:13px;color:#94a3b8">Password</label>
+  <input id="pass" type="password" placeholder="Password yako">
 
-  <label>Password</label>
-  <div class="pass-wrap">
-    <input id="password" type="password" placeholder="••••••••" value="owner123" autocomplete="current-password">
-    <button type="button" onclick="togglePass()">👁️</button>
-  </div>
-
+  <button onclick="doLogin()">🔐 Ingia</button>
   <div id="msg"></div>
 
-  <button class="btn" id="loginBtn" onclick="doLogin()">INGIA ➜</button>
-
-  <div class="links">
-    Huna akaunti? <a href="register.html">Jisajili hapa</a>
-  </div>
-
-  <div class="demo">
-    <b>🔑 Akaunti ya Majaribio (Owner)</b><br>
-    Simu: <b>0770000000</b><br>
-    Password: <b>owner123</b><br>
-    <span style="font-size:12px">Kama umesahau password, fungua kwanza:<br>/api/auth/reset-owner</span>
-  </div>
-
-  <div class="back"><a href="index.html">← Rudi Nyumbani</a></div>
+  <div class="link">Huna akaunti? <a onclick="openRegister()">Jisajili hapa</a></div>
+  <div class="link" style="margin-top:8px;font-size:12px;color:#64748b">Owner: 0770000000 / owner123</div>
 </div>
 
+<!-- ✅ REGISTER MODAL - NDANI YA LOGIN -->
+<div class="modal" id="registerModal"><div class="modal-box">
+  <button class="close" onclick="closeRegister()">✕</button>
+  <h2>📝 Jisajili</h2>
+  <p>Jisajili kama Member. Utasubiri Admin akukubali ndipo uweze kuingia.</p>
+
+  <label style="font-size:13px;color:#94a3b8">Jina Kamili *</label>
+  <input id="regName" placeholder="Mfano: Juma Ali">
+  <label style="font-size:13px;color:#94a3b8">Simu *</label>
+  <input id="regPhone" placeholder="Mfano: 0770000000" inputmode="tel">
+  <label style="font-size:13px;color:#94a3b8">Password *</label>
+  <input id="regPass" type="password" placeholder="Weka password">
+  <label style="font-size:13px;color:#94a3b8">Chagua Gym Yako</label>
+  <select id="regGymId">
+    <option value="0">Gym Zanzibar - Stone Town</option>
+    <option value="1">Gym 1</option>
+    <option value="2">Gym 2</option>
+  </select>
+
+  <button onclick="doRegister()">✅ Jisajili</button>
+  <button class="btn-ghost" onclick="closeRegister()">Tayari nina akaunti - Ingia</button>
+  <div id="regMsg"></div>
+</div></div>
+
 <script>
-const API = "https://gym-groups.onrender.com";
+const API = location.origin;
+function openRegister(){ document.getElementById('registerModal').classList.add('open'); document.getElementById('regMsg').textContent=''; }
+function closeRegister(){ document.getElementById('registerModal').classList.remove('open'); }
 
-function togglePass(){
-  const p = document.getElementById('password');
-  p.type = p.type === 'password' ? 'text' : 'password';
-}
-function showMsg(text, isError){
-  const m = document.getElementById('msg');
-  m.textContent = text;
-  m.className = isError ? 'err' : 'ok';
-  m.style.display = 'block';
-}
+// ✅ LOGIN
 async function doLogin(){
-  const phone = document.getElementById('phone').value.trim();
-  const password = document.getElementById('password').value;
-  const btn = document.getElementById('loginBtn');
-
-  if(!phone || !password){
-    showMsg('⚠️ Jaza Simu na Password', true);
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = 'Inaingia... ⏳';
-  showMsg('Inaingia... Tafadhali subiri', false);
-
+  const phone=document.getElementById('phone').value.trim();
+  const password=document.getElementById('pass').value.trim();
+  const msg=document.getElementById('msg');
+  if(!phone||!password){ msg.textContent='Jaza Simu na Password'; msg.style.color='#fca5a5'; return; }
+  msg.textContent='Inaingia...'; msg.style.color='#94a3b8';
   try{
-    const res = await fetch(API + '/api/auth/login', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({phone, password})
-    });
-
-    const text = await res.text();
-    let data = {};
-    try{ data = JSON.parse(text); }
-    catch(e){
-      // ✅ SASA UTAONA UKWELI - sio "Password si sahihi" ya uongo
-      showMsg('❌ Imeshindikana: Server imerudisha ukurasa badala ya data. Angalia kama Backend iko Live', true);
-      btn.disabled = false;
-      btn.textContent = 'INGIA ➜';
+    const r=await fetch(API+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,password})});
+    const d=await r.json();
+    if(d.error){
+      msg.textContent=d.error; msg.style.color='#fca5a5';
+      // ✅ Kama bado hajkubaliwa, mwonyeshe vizuri
+      if(d.error.includes('bado haijakubaliwa')){ msg.innerHTML='⏳ <b>Akaunti yako bado haijakubaliwa.</b><br>Subiri Admin wa Gym yako akukubali.'; }
       return;
     }
-
-    if(!res.ok){
-      showMsg('❌ ' + (data.error || 'Simu au Password si sahihi'), true);
-      btn.disabled = false;
-      btn.textContent = 'INGIA ➜';
-      return;
-    }
-
-    localStorage.setItem('token', data.token);
-    localStorage.setItem('user', JSON.stringify(data));
-    localStorage.setItem('fullName', data.fullName || '');
-    localStorage.setItem('role', data.role || 'MEMBER');
-    localStorage.setItem('gymId', data.gymId || 0);
-
-    showMsg('✅ Karibu ' + (data.fullName || '') + '! Inaelekeza...', false);
-
-    setTimeout(()=>{
-      window.location.href = 'dashboard.html';
-    }, 800);
-
-  }catch(e){
-    showMsg('❌ Imeshindikana kuunganisha na Server. Jaribu tena baada ya sekunde 30. (' + e.message + ')', true);
-    btn.disabled = false;
-    btn.textContent = 'INGIA ➜';
-  }
+    localStorage.setItem('token',d.token);
+    localStorage.setItem('role',d.role);
+    localStorage.setItem('fullName',d.fullName);
+    localStorage.setItem('phone',d.phone);
+    if(d.gymId) localStorage.setItem('gymId',d.gymId);
+    msg.textContent='✅ Umekaribishwa!'; msg.style.color='#86efac';
+    setTimeout(()=> location.href='dashboard.html', 600);
+  }catch(e){ msg.textContent='Imeshindikana: '+e.message; msg.style.color='#fca5a5'; }
 }
 
-document.getElementById('password').addEventListener('keypress', (e)=>{
-  if(e.key === 'Enter') doLogin();
-});
-document.getElementById('phone').addEventListener('keypress', (e)=>{
-  if(e.key === 'Enter') doLogin();
-});
-</script>
-</body>
-</html>
+// ✅ REGISTER - NDANI YA MODAL
+async function doRegister(){
+  const body={full_name:document.getElementById('regName').value.trim(), phone:document.getElementById('regPhone').value.trim(), password:document.getElementById('regPass').value.trim(), gymId:document.getElementById('regGymId').value, role:'MEMBER'};
+  const msg=document.getElementById('regMsg');
+  if(!body.full_name||!body.phone||!body.password){ msg.textContent='Jaza Jina, Simu na Password'; msg.style.color='#fca5a5'; return; }
+  msg.textContent='Inasajili...'; msg.style.color='#94a3b8';
+  try{
+    const r=await fetch(API+'/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(d.error){
+      msg.textContent=d.error; msg.style.color='#fca5a5';
+      // ✅ Simu ishasajiliwa
+      if(d.error.includes('ishasajiliwa')){ msg.innerHTML='⚠️ <b>Namba hii ishasajiliwa!</b><br>Tumia namba nyingine au ingia.'; }
+      return;
+    }
+    msg.innerHTML='✅ <b>Umesajiliwa!</b><br>⏳ Subiri Admin akukubali ndipo uweze kuingia.<br>Usijaribu kuingia sasa, utakataliwa.';
+    msg.style.color='#fde68a';
+    // Futa fomu, usifunge modal haraka ili asome ujumbe
+    document.getElementById('regName').value=''; document.getElementById('regPhone').value=''; document.getElementById('regPass').value='';
+    setTimeout(()=>{ closeRegister(); document.getElementById('msg').textContent='⏳ Umesajiliwa! Subiri Admin akukubali.'; document.getElementById('msg').style.color='#fde68a'; }, 2500);
+  }catch(e){ msg.textContent='Imeshindikana: '+e.message; msg.style.color='#fca5a5'; }
+}
+
+// Enter inafanya kazi
+document.getElementById('pass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('regPass').addEventListener('keydown',e=>{ if(e.key==='Enter') doRegister(); });
+// Kama tayari ameingia, mpeleke dashboard
+if(localStorage.getItem('token')) location.href='dashboard.html';
+</script></body></html>
