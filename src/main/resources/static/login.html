@@ -28,7 +28,7 @@ button:active{transform:scale(.98)}.btn-ghost{background:transparent;border:1px 
 <label style="font-size:13px;color:#94a3b8">Chagua Gym Yako</label><select id="regGymId"><option value="0">Gym Zanzibar - Stone Town</option><option value="1">Gym 1</option><option value="2">Gym 2</option></select>
 <button onclick="doRegister()">✅ Jisajili</button><button class="btn-ghost" onclick="closeRegister()">Tayari nina akaunti - Ingia</button><div id="regMsg"></div></div></div>
 <script>
-const API=location.origin;
+const API="https://gym-groups.onrender.com";
 function openRegister(){ document.getElementById('registerModal').classList.add('open'); document.getElementById('regMsg').textContent=''; }
 function closeRegister(){ document.getElementById('registerModal').classList.remove('open'); }
 async function doLogin(){
@@ -39,7 +39,7 @@ async function doLogin(){
     const r=await fetch(API+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,password})});
     const text=await r.text();
     let d={};
-    try{ d=JSON.parse(text); }catch(e){ msg.textContent='Imeshindikana: Server imerudisha ukurasa badala ya data. Angalia kama Backend iko Live.'; msg.style.color='#fca5a5'; return; }
+    try{ d=JSON.parse(text); }catch(e){ msg.textContent='Imeshindikana: Server imerudisha ukurasa. Backend haijapokea request.'; msg.style.color='#fca5a5'; console.log(text.substring(0,300)); return; }
     if(d.error){ msg.textContent=d.error; msg.style.color='#fca5a5'; if(d.error.includes('bado haijakubaliwa')){ msg.innerHTML='⏳ <b>Akaunti yako bado haijakubaliwa.</b><br>Subiri Admin wa Gym yako akukubali.'; } return; }
     localStorage.setItem('token',d.token); localStorage.setItem('role',d.role); localStorage.setItem('fullName',d.fullName); localStorage.setItem('phone',d.phone); if(d.gymId) localStorage.setItem('gymId',d.gymId);
     msg.textContent='✅ Umekaribishwa!'; msg.style.color='#86efac'; setTimeout(()=> location.href='dashboard.html', 600);
