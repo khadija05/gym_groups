@@ -13,7 +13,6 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
-// ❌ NIMETOА @CrossOrigin - Ndio iliyokuwa inasababisha kosa la allowedOrigins
 public class AuthController {
 
   private final UserRepo users;
@@ -56,16 +55,20 @@ public class AuthController {
     }
   }
 
-  // ✅ LOGIN - Sasa inakubali SIMU au JINA (username)
+  // ✅ LOGIN - Inakubali SIMU au JINA (username)
   @PostMapping("/login")
   public ResponseEntity<?> login(@RequestBody Map<String, String> b) {
     try {
-      String loginId = b.getOrDefault("phone", b.getOrDefault("username", "")).trim();
-      // Kama frontend imetuma "username" badala ya "phone"
-      if (loginId.isEmpty() && b.containsKey("username")) loginId = b.get("username").trim();
-      if (loginId.isEmpty() && b.containsKey("phone")) loginId = b.get("phone").trim();
+      String loginId = b.getOrDefault("phone", "");
+      if (loginId == null || loginId.trim().isEmpty()) {
+        loginId = b.getOrDefault("username", "");
+      }
+      if (loginId == null) loginId = "";
+      loginId = loginId.trim();
 
-      String pass = b.getOrDefault("password", "").trim();
+      String pass = b.getOrDefault("password", "");
+      if (pass == null) pass = "";
+      pass = pass.trim();
 
       if (loginId.isEmpty() || pass.isEmpty()) {
         return ResponseEntity.badRequest().body(Map.of("error", "Jaza Simu / Jina na Password"));
@@ -75,10 +78,11 @@ public class AuthController {
       Optional<User> opt = users.findByPhone(loginId);
 
       // 2. Kama haikupatikana kwa Simu, jaribu kwa Jina (username)
+      // ✅ FIX: loginId imefanywa final kupitia searchName
       if (opt.isEmpty()) {
-        // Kama UserRepo haina findByFullName, tumia findAll - itafanya kazi
+        final String searchName = loginId;
         opt = users.findAll().stream()
-          .filter(u -> u.getFullName() != null && u.getFullName().trim().equalsIgnoreCase(loginId))
+          .filter(u -> u.getFullName() != null && u.getFullName().trim().equalsIgnoreCase(searchName))
           .findFirst();
       }
 
