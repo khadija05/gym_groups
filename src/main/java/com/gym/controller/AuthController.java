@@ -9,10 +9,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*")
+// ❌ NIMETOА @CrossOrigin - Ndio iliyokuwa inasababisha kosa la allowedOrigins
 public class AuthController {
 
   private final UserRepo users;
@@ -25,7 +26,7 @@ public class AuthController {
     this.jwtUtil = jwtUtil;
   }
 
-  // ✅ RESET OWNER - Inatengeneza / Inarudisha Owner 0770000000 / owner123
+  // ✅ RESET OWNER
   @GetMapping("/reset-owner")
   public Map<String, Object> resetOwner() {
     try {
@@ -45,39 +46,48 @@ public class AuthController {
       u.setRole("OWNER");
       u.setStatus("ACTIVE");
       users.save(u);
-      return Map.of(
-        "status", "OK",
-        "message", "Owner password imerudishwa kuwa owner123. Jaribu kuingia sasa."
-      );
+      return Map.of("status", "OK", "message", "Owner password imerudishwa kuwa owner123. Jaribu kuingia sasa.");
     } catch (Exception e) {
       e.printStackTrace();
       Map<String, Object> err = new HashMap<>();
       err.put("status", "ERROR");
       err.put("message", String.valueOf(e.getMessage()));
-      err.put("cause", e.getClass().getSimpleName());
       return err;
     }
   }
 
-  // ✅ LOGIN
+  // ✅ LOGIN - Sasa inakubali SIMU au JINA (username)
   @PostMapping("/login")
   public ResponseEntity<?> login(@RequestBody Map<String, String> b) {
     try {
-      String phone = b.getOrDefault("phone", "").trim();
-      String pass = b.getOrDefault("password", "");
+      String loginId = b.getOrDefault("phone", b.getOrDefault("username", "")).trim();
+      // Kama frontend imetuma "username" badala ya "phone"
+      if (loginId.isEmpty() && b.containsKey("username")) loginId = b.get("username").trim();
+      if (loginId.isEmpty() && b.containsKey("phone")) loginId = b.get("phone").trim();
 
-      if (phone.isEmpty() || pass.isEmpty()) {
-        return ResponseEntity.badRequest().body(Map.of("error", "Jaza Simu na Password"));
+      String pass = b.getOrDefault("password", "").trim();
+
+      if (loginId.isEmpty() || pass.isEmpty()) {
+        return ResponseEntity.badRequest().body(Map.of("error", "Jaza Simu / Jina na Password"));
       }
 
-      var opt = users.findByPhone(phone);
+      // 1. Jaribu kutafuta kwa Simu kwanza
+      Optional<User> opt = users.findByPhone(loginId);
+
+      // 2. Kama haikupatikana kwa Simu, jaribu kwa Jina (username)
       if (opt.isEmpty()) {
-        return ResponseEntity.status(401).body(Map.of("error", "Simu au Password si sahihi"));
+        // Kama UserRepo haina findByFullName, tumia findAll - itafanya kazi
+        opt = users.findAll().stream()
+          .filter(u -> u.getFullName() != null && u.getFullName().trim().equalsIgnoreCase(loginId))
+          .findFirst();
+      }
+
+      if (opt.isEmpty()) {
+        return ResponseEntity.status(401).body(Map.of("error", "Simu / Jina au Password si sahihi"));
       }
 
       User u = opt.get();
       String hash = u.getPassword();
-
       if (hash == null || hash.isEmpty()) {
         return ResponseEntity.status(401).body(Map.of("error", "Akaunti hii haina password. Wasiliana na Msimamizi."));
       }
@@ -87,28 +97,18 @@ public class AuthController {
         if (hash.startsWith("$2a$") || hash.startsWith("$2b$") || hash.startsWith("$2y$")) {
           ok = encoder.matches(pass, hash);
         } else {
-          // Password ya zamani ilikuwa plain text - ibadilishe kuwa BCrypt
           ok = pass.equals(hash);
-          if (ok) {
-            u.setPassword(encoder.encode(pass));
-            users.save(u);
-          }
+          if (ok) { u.setPassword(encoder.encode(pass)); users.save(u); }
         }
       } catch (Exception e) {
         ok = pass.equals(hash);
       }
 
       if (!ok) {
-        return ResponseEntity.status(401).body(Map.of("error", "Simu au Password si sahihi"));
+        return ResponseEntity.status(401).body(Map.of("error", "Simu / Jina au Password si sahihi"));
       }
 
-      // ✅ generate(Long, Long, String, String) - Sawa na JwtUtil 0.12.6
-      String token = jwtUtil.generate(
-        u.getId(),
-        u.getGymId() == null ? 0L : u.getGymId(),
-        u.getRole(),
-        u.getFullName()
-      );
+      String token = jwtUtil.generate(u.getId(), u.getGymId() == null ? 0L : u.getGymId(), u.getRole(), u.getFullName());
 
       Map<String, Object> res = new HashMap<>();
       res.put("message", "Karibu!");
@@ -123,22 +123,25 @@ public class AuthController {
 
     } catch (Exception e) {
       e.printStackTrace();
-      Map<String, Object> err = new HashMap<>();
-      err.put("error", "Internal Server Error: " + e.getMessage());
-      err.put("cause", e.getClass().getSimpleName());
-      return ResponseEntity.status(500).body(err);
+      return ResponseEntity.status(500).body(Map.of("error", "Internal Server Error: " + e.getMessage()));
     }
   }
 
-  // ✅ REGISTER
+  // ✅ REGISTER - Inakubali fullName na full_name, na gymId kama namba au maandishi
   @PostMapping("/register")
-  public ResponseEntity<?> register(@RequestBody Map<String, String> b) {
+  public ResponseEntity<?> register(@RequestBody Map<String, Object> b) {
     try {
-      String name = b.getOrDefault("full_name", b.getOrDefault("fullName", ""));
-      if (name == null) name = "";
-      name = name.trim();
-      String phone = b.getOrDefault("phone", "").trim();
-      String pass = b.getOrDefault("password", "123456");
+      String name = "";
+      if (b.get("fullName") != null) name = String.valueOf(b.get("fullName")).trim();
+      if (name.isEmpty() && b.get("full_name") != null) name = String.valueOf(b.get("full_name")).trim();
+
+      String phone = b.get("phone") == null ? "" : String.valueOf(b.get("phone")).trim();
+      String pass = b.get("password") == null ? "123456" : String.valueOf(b.get("password")).trim();
+
+      Long gymId = 0L;
+      try {
+        if (b.get("gymId") != null) gymId = Long.parseLong(String.valueOf(b.get("gymId")));
+      } catch (Exception ignored) {}
 
       if (name.isEmpty() || phone.isEmpty()) {
         return ResponseEntity.badRequest().body(Map.of("error", "Jaza Jina na Simu"));
@@ -153,10 +156,10 @@ public class AuthController {
       u.setPassword(encoder.encode(pass));
       u.setRole("MEMBER");
       u.setStatus("ACTIVE");
-      u.setGymId(0L);
+      u.setGymId(gymId);
       users.save(u);
 
-      String token = jwtUtil.generate(u.getId(), 0L, "MEMBER", name);
+      String token = jwtUtil.generate(u.getId(), gymId, "MEMBER", name);
 
       Map<String, Object> res = new HashMap<>();
       res.put("message", "✅ Akaunti imetengenezwa!");
@@ -165,7 +168,7 @@ public class AuthController {
       res.put("fullName", name);
       res.put("phone", phone);
       res.put("role", "MEMBER");
-      res.put("gymId", 0);
+      res.put("gymId", gymId);
       return ResponseEntity.ok(res);
 
     } catch (Exception e) {
@@ -174,7 +177,7 @@ public class AuthController {
     }
   }
 
-  // ✅ ME - Angalia kama Token ni sahihi
+  // ✅ ME
   @GetMapping("/me")
   public ResponseEntity<?> me(@RequestHeader(value = "Authorization", required = false) String auth) {
     try {
