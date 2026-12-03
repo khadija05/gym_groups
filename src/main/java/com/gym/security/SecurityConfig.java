@@ -1,36 +1,67 @@
-package com.gym.security;
-import org.springframework.context.annotation.*;
+package com.gym.config;
+
+import com.gym.security.JwtFilter;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
+@EnableWebSecurity
 public class SecurityConfig {
+
   private final JwtFilter jwtFilter;
-  public SecurityConfig(JwtFilter j){ this.jwtFilter = j; }
+
+  public SecurityConfig(JwtFilter jwtFilter) {
+    this.jwtFilter = jwtFilter;
+  }
+
+  @Bean
+  public PasswordEncoder passwordEncoder() {
+    return new BCryptPasswordEncoder();
+  }
+
+  // ✅ FIX KUBWA HAPA: Tumia allowedOriginPatterns, sio allowedOrigins("*")
+  @Bean
+  public CorsConfigurationSource corsConfigurationSource() {
+    CorsConfiguration config = new CorsConfiguration();
+    config.setAllowCredentials(true);
+    // ✅ HII ndio fix - Patterns inaruhusiwa na Credentials
+    config.setAllowedOriginPatterns(List.of("*"));
+    config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
+    config.setAllowedHeaders(List.of("*"));
+    config.setExposedHeaders(List.of("Authorization"));
+
+    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/**", config);
+    return source;
+  }
 
   @Bean
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http
       .csrf(csrf -> csrf.disable())
-      // ✅ ZIMA CORS KABISA - Frontend na Backend ziko domain moja, huhitaji CORS
-      .cors(cors -> cors.disable())
+      .cors(cors -> cors.configurationSource(corsConfigurationSource()))
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(auth -> auth
-        .requestMatchers("/api/auth/**", "/api/ping", "/ping", "/", "/index.html", "/login.html", "/dashboard.html", "/register.html", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
+        .requestMatchers(
+          "/", "/index.html", "/login.html", "/register.html", "/dashboard.html",
+          "/css/**", "/js/**", "/images/**", "/*.html", "/*.css", "/*.js",
+          "/api/auth/**"
+        ).permitAll()
         .anyRequest().authenticated()
       )
-      .exceptionHandling(ex -> ex.authenticationEntryPoint((req,res,e) -> {
-        res.setStatus(401); res.setContentType("application/json");
-        res.getWriter().write("{\"error\":\"Huna Token. Tafadhali ingia kwanza.\"}");
-      }))
       .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
     return http.build();
   }
-
-  @Bean
-  public PasswordEncoder passwordEncoder(){ return new BCryptPasswordEncoder(); }
 }
