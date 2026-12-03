@@ -16,6 +16,17 @@ public class Member {
   private String status = "ACTIVE"; // ACTIVE, EXPIRED, PENDING
   private String role = "MEMBER";
 
+  // ===== MPYA - TAARIFA KAMILI ZA MEMBER / ADMIN =====
+  // Hizi ndizo DashboardController inazitumia - bila hizi ita-error
+  private String email;
+  private String gender;
+  private Integer age;
+  private Double height; // Urefu cm
+  private String goal; // Kupunguza Uzito / Kuongeza Misuli / Afya / Michezo
+  private String address; // Anwani / Mtaa
+  private String emergencyPhone; // Simu ya Dharura
+  private LocalDate createdAt = LocalDate.now();
+
   public Long getId(){return id;} public void setId(Long id){this.id=id;}
   public Long getUserId(){return userId;} public void setUserId(Long u){this.userId=u;}
   public Long getGymId(){return gymId;} public void setGymId(Long g){this.gymId=g;}
@@ -43,6 +54,31 @@ public class Member {
 
   public String getRole(){ return role; }
   public void setRole(String r){ this.role = r; }
+
+  // ===== GETTERS / SETTERS ZA TAARIFA KAMILI =====
+  public String getEmail(){ return email; }
+  public void setEmail(String e){ this.email = e; }
+
+  public String getGender(){ return gender; }
+  public void setGender(String g){ this.gender = g; }
+
+  public Integer getAge(){ return age; }
+  public void setAge(Integer a){ this.age = a; }
+
+  public Double getHeight(){ return height; }
+  public void setHeight(Double h){ this.height = h; }
+
+  public String getGoal(){ return goal; }
+  public void setGoal(String g){ this.goal = g; }
+
+  public String getAddress(){ return address; }
+  public void setAddress(String a){ this.address = a; }
+
+  public String getEmergencyPhone(){ return emergencyPhone; }
+  public void setEmergencyPhone(String e){ this.emergencyPhone = e; }
+
+  public LocalDate getCreatedAt(){ return createdAt; }
+  public void setCreatedAt(LocalDate c){ this.createdAt = c; }
 
   // ===== SIKU ZILIZOBAKI ZA MEMBER KULIPIA PACKAGE =====
   // Hii ndiyo unaitaka - Member anaona siku zilobaki, Admin / Owner wanaona pia
