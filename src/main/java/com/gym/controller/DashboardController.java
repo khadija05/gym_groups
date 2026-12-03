@@ -2,7 +2,8 @@ package com.gym.controller;
 import com.gym.model.*; import com.gym.repository.*;
 import org.springframework.http.ResponseEntity; import org.springframework.web.bind.annotation.*; import java.time.LocalDate; import java.util.*;
 
-@RestController @RequestMapping("/api") @CrossOrigin(origins="*")
+@RestController @RequestMapping("/api")
+// ❌ NIMETOА @CrossOrigin(origins="*") - Huyu ndiye aliyekuwa anaharibu Dashboard
 public class DashboardController {
   private final UserRepo users; private final GymRepo gyms; private final MemberRepo members; private final PaymentRepo payments; private final AttendanceRepo attendance; private final WorkoutRepo workouts;
   public DashboardController(UserRepo u,GymRepo g,MemberRepo m,PaymentRepo p,AttendanceRepo a,WorkoutRepo w){ this.users=u; this.gyms=g; this.members=m; this.payments=p; this.attendance=a; this.workouts=w; }
