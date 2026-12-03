@@ -31,12 +31,10 @@ public class SecurityConfig {
     return new BCryptPasswordEncoder();
   }
 
-  // ✅ FIX KUBWA HAPA: Tumia allowedOriginPatterns, sio allowedOrigins("*")
   @Bean
   public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration config = new CorsConfiguration();
     config.setAllowCredentials(true);
-    // ✅ HII ndio fix - Patterns inaruhusiwa na Credentials
     config.setAllowedOriginPatterns(List.of("*"));
     config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
     config.setAllowedHeaders(List.of("*"));
@@ -55,13 +53,26 @@ public class SecurityConfig {
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .authorizeHttpRequests(auth -> auth
         .requestMatchers(
-          "/", "/index.html", "/login.html", "/register.html", "/dashboard.html",
-          "/css/**", "/js/**", "/images/**", "/*.html", "/*.css", "/*.js",
+          "/",
+          "/index.html",
+          "/login.html",
+          "/register.html",
+          "/dashboard.html",
+          "/css/**",
+          "/js/**",
+          "/images/**",
+          "/*.html",
+          "/*.css",
+          "/*.js",
           "/api/auth/**"
         ).permitAll()
         .anyRequest().authenticated()
       )
+      // ✅ HIZI MBILI NDIO ZINAZOZUIA UKURASA WA HTML WA SPRING KURUDI
+      .formLogin(form -> form.disable())
+      .httpBasic(basic -> basic.disable())
       .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+
     return http.build();
   }
 }
