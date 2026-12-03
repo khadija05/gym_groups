@@ -10,6 +10,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+
 import java.io.IOException;
 import java.util.List;
 
@@ -18,6 +19,13 @@ public class JwtFilter extends OncePerRequestFilter {
 
   @Autowired
   private JwtUtil jwtUtil;
+
+  // ✅ HII NDIO INAYOZUIA FILTER KUZUIA LOGIN / REGISTER
+  @Override
+  protected boolean shouldNotFilter(HttpServletRequest req) {
+    String path = req.getServletPath();
+    return path.startsWith("/api/auth/");
+  }
 
   @Override
   protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
@@ -29,7 +37,6 @@ public class JwtFilter extends OncePerRequestFilter {
       String token = header.substring(7);
       try {
         if (jwtUtil.validate(token)) {
-          // ✅ Hapa phone ni String, sio Long - ndio ilikuwa inakukatalia
           String phone = jwtUtil.getUserId(token);
           String role = jwtUtil.getRole(token);
           String name = jwtUtil.getName(token);
@@ -39,12 +46,11 @@ public class JwtFilter extends OncePerRequestFilter {
 
           UsernamePasswordAuthenticationToken auth =
             new UsernamePasswordAuthenticationToken(
-              phone, // ✅ principal = phone (String)
+              phone,
               null,
               List.of(new SimpleGrantedAuthority(roleName))
             );
 
-          // Tunaweka name pia ili controller iweze kuipata
           auth.setDetails(name);
           SecurityContextHolder.getContext().setAuthentication(auth);
         }
