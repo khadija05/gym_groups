@@ -34,6 +34,9 @@ public class SecurityConfig {
   @Bean
   public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration config = new CorsConfiguration();
+
+    // ✅ FIX KUBWA HAPA - USITUMIE setAllowedOrigins("*") WAKATI allowCredentials ni true
+    // Tumia setAllowedOriginPatterns("*") pekee
     config.setAllowCredentials(true);
     config.setAllowedOriginPatterns(List.of("*"));
     config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
@@ -68,7 +71,6 @@ public class SecurityConfig {
         ).permitAll()
         .anyRequest().authenticated()
       )
-      // ✅ HIZI MBILI NDIO ZINAZOZUIA UKURASA WA HTML WA SPRING KURUDI
       .formLogin(form -> form.disable())
       .httpBasic(basic -> basic.disable())
       .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
