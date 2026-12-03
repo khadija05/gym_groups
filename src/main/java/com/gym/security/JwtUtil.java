@@ -9,28 +9,43 @@ import java.util.Date;
 @Component
 public class JwtUtil {
 
-  // ✅ Secret - lazima iwe ndefu (zaidi ya 32 chars) kwa 0.12.6
   private final String SECRET = "gym-zanzibar-super-secret-key-2026-gym-zanzibar-1234567890-gym-zanzibar";
   private final SecretKey key = Keys.hmacShaKeyFor(SECRET.getBytes());
   private final long EXPIRATION = 1000L * 60 * 60 * 24 * 7; // siku 7
 
-  // ✅ HII NDIO AuthController inaiita:
-  // jwtUtil.generateToken(phone, role, fullName)
+  // ✅ AuthController: generateToken(phone, role, fullName)
   public String generateToken(String phone, String role, String fullName) {
     return Jwts.builder()
       .subject(phone)
       .claim("phone", phone)
       .claim("role", role)
       .claim("fullName", fullName)
+      .claim("name", fullName)
       .issuedAt(new Date())
       .expiration(new Date(System.currentTimeMillis() + EXPIRATION))
       .signWith(key)
       .compact();
   }
 
-  // ✅ Kama kuna code ya zamani inaiita na param 1 tu
   public String generateToken(String phone) {
     return generateToken(phone, "MEMBER", "");
+  }
+
+  // ✅ JwtFilter: validate(token)
+  public boolean validate(String token) {
+    return validateToken(token);
+  }
+
+  public boolean validateToken(String token) {
+    try {
+      Jwts.parser().verifyWith(key).build().parseSignedClaims(token);
+      return true;
+    } catch (Exception e) { return false; }
+  }
+
+  // ✅ JwtFilter: getUserId(token) -> hapa ni phone (subject)
+  public String getUserId(String token) {
+    return extractPhone(token);
   }
 
   public String extractPhone(String token) {
@@ -38,6 +53,11 @@ public class JwtUtil {
       return Jwts.parser().verifyWith(key).build()
         .parseSignedClaims(token).getPayload().getSubject();
     } catch (Exception e) { return null; }
+  }
+
+  // ✅ JwtFilter: getRole(token)
+  public String getRole(String token) {
+    return extractRole(token);
   }
 
   public String extractRole(String token) {
@@ -48,10 +68,16 @@ public class JwtUtil {
     } catch (Exception e) { return "MEMBER"; }
   }
 
-  public boolean validateToken(String token) {
+  // ✅ JwtFilter: getName(token)
+  public String getName(String token) {
     try {
-      Jwts.parser().verifyWith(key).build().parseSignedClaims(token);
-      return true;
-    } catch (Exception e) { return false; }
+      Object n = Jwts.parser().verifyWith(key).build()
+        .parseSignedClaims(token).getPayload().get("fullName");
+      return n == null ? "" : String.valueOf(n);
+    } catch (Exception e) { return ""; }
+  }
+
+  public String extractName(String token) {
+    return getName(token);
   }
 }
