@@ -63,12 +63,21 @@ function togglePass(){
   const p = document.getElementById('password');
   p.type = p.type === 'password' ? 'text' : 'password';
 }
-function showMsg(text, isError){
+
+// ✅ Ujumbe unaondoka wenyewe baada ya jibu
+let msgTimer = null;
+function showMsg(text, isError, hideAfter = 4000){
   const m = document.getElementById('msg');
+  if(msgTimer) clearTimeout(msgTimer);
   m.textContent = text;
   m.className = isError ? 'err' : 'ok';
   m.style.display = 'block';
+  msgTimer = setTimeout(()=>{
+    m.style.display = 'none';
+    m.textContent = '';
+  }, hideAfter);
 }
+
 async function doLogin(){
   const phone = document.getElementById('phone').value.trim();
   const password = document.getElementById('password').value;
@@ -81,7 +90,7 @@ async function doLogin(){
 
   btn.disabled = true;
   btn.textContent = 'Inaingia... ⏳';
-  showMsg('Inaingia... Tafadhali subiri', false);
+  showMsg('Inaingia... Tafadhali subiri', false, 2000);
 
   try{
     const res = await fetch('/api/auth/login', {
@@ -93,7 +102,7 @@ async function doLogin(){
     const data = await res.json().catch(()=>({}));
 
     if(!res.ok){
-      showMsg('❌ ' + (data.error || 'Simu au Password si sahihi'), true);
+      showMsg('❌ ' + (data.error || 'Simu au Password si sahihi'), true, 4000);
       btn.disabled = false;
       btn.textContent = 'INGIA ➜';
       return;
@@ -105,14 +114,14 @@ async function doLogin(){
     localStorage.setItem('role', data.role || 'MEMBER');
     localStorage.setItem('gymId', data.gymId || 0);
 
-    showMsg('✅ Karibu ' + (data.fullName || '') + '! Inaelekeza...', false);
+    showMsg('✅ Karibu ' + (data.fullName || '') + '! Inaelekeza...', false, 2000);
 
     setTimeout(()=>{
       window.location.href = 'dashboard.html';
     }, 800);
 
   }catch(e){
-    showMsg('❌ Imeshindikana kuunganisha na Server. Jaribu tena. (' + e.message + ')', true);
+    showMsg('❌ Imeshindikana kuunganisha na Server. Jaribu tena.', true, 4000);
     btn.disabled = false;
     btn.textContent = 'INGIA ➜';
   }
