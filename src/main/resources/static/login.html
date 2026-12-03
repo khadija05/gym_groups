@@ -18,7 +18,8 @@ button:active{transform:scale(.98)}.btn-ghost{background:transparent;border:1px 
 <label style="font-size:13px;color:#94a3b8">Namba ya Simu</label><input id="phone" placeholder="Mfano: 0770000000" inputmode="tel">
 <label style="font-size:13px;color:#94a3b8">Password</label><input id="pass" type="password" placeholder="Password yako">
 <button onclick="doLogin()">🔐 Ingia</button><div id="msg"></div>
-<div class="link">Huna akaunti? <a onclick="openRegister()">Jisajili hapa</a></div><div class="link" style="margin-top:8px;font-size:12px;color:#64748b">Owner: 0770000000 / owner123</div></div>
+<div class="link">Huna akaunti? <a onclick="openRegister()">Jisajili hapa</a></div>
+</div>
 <div class="modal" id="registerModal"><div class="modal-box">
 <button class="close" onclick="closeRegister()">✕</button><h2>📝 Jisajili</h2><p>Jisajili kama Member. Utasubiri Admin akukubali ndipo uweze kuingia.</p>
 <label style="font-size:13px;color:#94a3b8">Jina Kamili *</label><input id="regName" placeholder="Mfano: Juma Ali">
@@ -36,20 +37,24 @@ async function doLogin(){
   msg.textContent='Inaingia...'; msg.style.color='#94a3b8';
   try{
     const r=await fetch(API+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,password})});
-    const d=await r.json();
+    const text=await r.text();
+    let d={};
+    try{ d=JSON.parse(text); }catch(e){ msg.textContent='Imeshindikana: Server imerudisha ukurasa badala ya data. Angalia kama Backend iko Live.'; msg.style.color='#fca5a5'; return; }
     if(d.error){ msg.textContent=d.error; msg.style.color='#fca5a5'; if(d.error.includes('bado haijakubaliwa')){ msg.innerHTML='⏳ <b>Akaunti yako bado haijakubaliwa.</b><br>Subiri Admin wa Gym yako akukubali.'; } return; }
     localStorage.setItem('token',d.token); localStorage.setItem('role',d.role); localStorage.setItem('fullName',d.fullName); localStorage.setItem('phone',d.phone); if(d.gymId) localStorage.setItem('gymId',d.gymId);
     msg.textContent='✅ Umekaribishwa!'; msg.style.color='#86efac'; setTimeout(()=> location.href='dashboard.html', 600);
   }catch(e){ msg.textContent='Imeshindikana: '+e.message; msg.style.color='#fca5a5'; }
 }
 async function doRegister(){
-  const body={full_name:document.getElementById('regName').value.trim(), phone:document.getElementById('regPhone').value.trim(), password:document.getElementById('regPass').value.trim(), gymId:document.getElementById('regGymId').value, role:'MEMBER'};
+  const body={fullName:document.getElementById('regName').value.trim(), full_name:document.getElementById('regName').value.trim(), phone:document.getElementById('regPhone').value.trim(), password:document.getElementById('regPass').value.trim(), gymId:document.getElementById('regGymId').value, role:'MEMBER'};
   const msg=document.getElementById('regMsg');
-  if(!body.full_name||!body.phone||!body.password){ msg.textContent='Jaza Jina, Simu na Password'; msg.style.color='#fca5a5'; return; }
+  if(!body.fullName||!body.phone||!body.password){ msg.textContent='Jaza Jina, Simu na Password'; msg.style.color='#fca5a5'; return; }
   msg.textContent='Inasajili...'; msg.style.color='#94a3b8';
   try{
     const r=await fetch(API+'/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    const d=await r.json();
+    const text=await r.text();
+    let d={};
+    try{ d=JSON.parse(text); }catch(e){ msg.textContent='Imeshindikana: Server imerudisha ukurasa.'; msg.style.color='#fca5a5'; return; }
     if(d.error){ msg.textContent=d.error; msg.style.color='#fca5a5'; if(d.error.includes('ishasajiliwa')){ msg.innerHTML='⚠️ <b>Namba hii ishasajiliwa!</b><br>Tumia namba nyingine au ingia.'; } return; }
     msg.innerHTML='✅ <b>Umesajiliwa!</b><br>⏳ Subiri Admin akukubali ndipo uweze kuingia.'; msg.style.color='#fde68a';
     document.getElementById('regName').value=''; document.getElementById('regPhone').value=''; document.getElementById('regPass').value='';
