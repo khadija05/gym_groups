@@ -23,44 +23,42 @@ public class JwtFilter extends OncePerRequestFilter {
   }
 
   @Override
-  protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
+  protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws ServletException, IOException {
 
-    String path = req.getRequestURI();
+    // ❌ USIWEKE CORS HAPA - Imeshamishwa kwenye SecurityConfig
+    // Kama ulikuwa na response.setHeader("Access-Control...") hapa, imeondolewa
 
-    // ✅ Ruhusu hizi bila Token - HAKUNA CORS HAPA, HAKUNA allowedOrigins
-    if (path.startsWith("/api/auth/")
-        || path.equals("/api/ping")
-        || path.equals("/ping")
-        || path.equals("/")
-        || path.endsWith(".html")
-        || path.endsWith(".css")
-        || path.endsWith(".js")
-        || path.equals("/favicon.ico")) {
-      chain.doFilter(req, res);
+    // Ruhusu OPTIONS (preflight) kupita bila Token
+    if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+      chain.doFilter(request, response);
       return;
     }
 
-    // ✅ Angalia Token
-    String auth = req.getHeader("Authorization");
+    String path = request.getRequestURI();
+
+    // Ruhusu Auth na static files bila Token
+    if (path.startsWith("/api/auth/") || path.endsWith(".html") || path.endsWith(".css") || path.endsWith(".js") || path.equals("/")) {
+      chain.doFilter(request, response);
+      return;
+    }
+
+    String auth = request.getHeader("Authorization");
     if (auth != null && auth.startsWith("Bearer ")) {
       String token = auth.substring(7);
       try {
         if (jwtUtil.validate(token)) {
-          String role = jwtUtil.getRole(token);
           Long userId = jwtUtil.getUserId(token);
-          var authToken = new UsernamePasswordAuthenticationToken(
-              String.valueOf(userId),
-              null,
-              List.of(new SimpleGrantedAuthority("ROLE_" + role))
-          );
+          String role = jwtUtil.getRole(token);
+          String name = jwtUtil.getName(token);
+          var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + role));
+          var authToken = new UsernamePasswordAuthenticationToken(userId, null, authorities);
+          authToken.setDetails(name);
           SecurityContextHolder.getContext().setAuthentication(authToken);
         }
-      } catch (Exception e) {
-        // Token mbovu - acha SecurityConfig imrudishe 401, usivunje request
-      }
+      } catch (Exception ignored) {}
     }
 
-    chain.doFilter(req, res);
+    chain.doFilter(request, response);
   }
 }
