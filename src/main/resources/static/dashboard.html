@@ -1,144 +1,86 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Gym Zanzibar</title>
-<style>*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}body{background:#0f172a;color:white;padding:16px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.top button{background:#ef4444;border:0;color:white;padding:8px 14px;border-radius:8px;cursor:pointer}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.card{background:#1e293b;padding:16px;border-radius:12px;text-align:center}.card b{font-size:26px;display:block}.btn{background:#22c55e;border:0;color:white;padding:10px 14px;border-radius:8px;cursor:pointer;margin:4px 4px 4px 0}.btn-blue{background:#3b82f6}.btn-yellow{background:#eab308;color:black}.btn-purple{background:#a855f7}.section{background:#1e293b;padding:16px;border-radius:12px;margin-bottom:16px}.deni{background:#7f1d1d;border:1px solid #ef4444}.sawa{background:#14532d;border:1px solid #22c55e}table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}th,td{padding:10px;text-align:left;border-bottom:1px solid #334155}input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:white;margin:6px 0}.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:center;justify-content:center;z-index:99}.modal.open{display:flex}.modal-box{background:#1e293b;padding:20px;border-radius:12px;width:92%;max-width:420px}@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}}</style>
-</head><body>
-<div class="top"><div><h1 id="titleTop">💪 GYM ZANZIBAR</h1><div id="userInfo">Inapakia...</div></div><button onclick="logout()">Toka 🚪</button></div>
-
-<!-- OWNER + COACH: Cards -->
-<div class="cards" id="cardsRow">
-<div class="card" id="gymCard">🏋️ GYM<b id="gyms">-</b></div>
-<div class="card">👥 MEMBERS<b id="members">-</b></div>
-<div class="card" id="incomeCard">💰 INCOME<b id="income">-</b></div>
-<div class="card">✅ LEO<b id="today">-</b></div>
-</div>
-
-<!-- MEMBER: Kadi ya Deni lake -->
-<div class="section" id="myPaymentCard" style="display:none">
-<h3>💰 Malipo Yangu</h3>
-<div id="myPaymentInfo">Inapakia...</div>
-<div id="myPaymentList" style="margin-top:10px"></div>
-</div>
-
-<!-- MEMBER: Workout yangu -->
-<div class="section" id="myWorkoutCard" style="display:none">
-<h3>🏋️ Workout Yangu</h3><div id="myWorkoutList">Inapakia...</div>
-</div>
-
-<div class="section" id="actionSection">
-<button class="btn" id="btnAddMember" onclick="openModal('memberModal')">➕ Add Member</button>
-<button class="btn btn-blue" id="btnAddCoach" onclick="openModal('coachModal')">🧑‍🏫 Add Kocha</button>
-<button class="btn btn-yellow" id="btnPay" onclick="openModal('payModal')">💰 Lipa</button>
-<button class="btn btn-purple" id="btnWorkout" onclick="openModal('workoutModal')">🏋️ Workout</button>
-</div>
-
-<div class="section" id="memberSection"><h3>👥 Members + Madeni</h3><div id="memberList">Inapakia...</div></div>
-<div class="section" id="coachSection"><h3>🧑‍🏫 Kocha</h3><div id="coachList">Inapakia...</div></div>
-
-<div class="section"><h3>📊 Muhtasari</h3><div id="summary">Inapakia...</div><h4 style="margin-top:14px">Uzito</h4><input id="weightStart" placeholder="Uzito wa awali (kg)"><input id="weightNow" placeholder="Uzito sasa (kg)"><input id="weightGoal" placeholder="Uzito unaotaka (kg)"><button class="btn" onclick="saveProgress()">💾 Hifadhi Maendeleo</button></div>
-
-<div class="modal" id="memberModal"><div class="modal-box"><h3>➕ Add Member</h3><input id="mName" placeholder="Jina kamili"><input id="mPhone" placeholder="Simu - 07..."><select id="mPlan"><option>Mwezi 1</option><option>Miezi 3</option><option>Mwaka 1</option></select><button class="btn" onclick="addMember()">Hifadhi</button><button class="btn" style="background:#64748b" onclick="closeModal('memberModal')">Funga</button></div></div>
-<div class="modal" id="coachModal"><div class="modal-box"><h3 id="coachTitle">🧑‍🏫 Add Kocha</h3><input type="hidden" id="coachId"><input id="cName" placeholder="Jina la Kocha"><input id="cPhone" placeholder="Simu"><input id="cPass" placeholder="Password"><button class="btn btn-blue" onclick="saveCoach()">Hifadhi Kocha</button><button class="btn" style="background:#64748b" onclick="closeModal('coachModal')">Funga</button></div></div>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system}body{background:#0f172a;color:#fff;padding:12px;padding-bottom:40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}.top h1{font-size:clamp(18px,5vw,24px)}.top button{background:#ef4444;border:0;color:#fff;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.card{background:#1e293b;padding:16px;border-radius:14px;text-align:center}.card small{color:#94a3b8}.card b{font-size:clamp(20px,6vw,28px);display:block;margin-top:4px}
+.btn{background:#22c55e;border:0;color:#fff;padding:12px 16px;border-radius:10px;cursor:pointer;font-weight:600}.btn-blue{background:#3b82f6}.btn-yellow{background:#eab308;color:#000}.btn-purple{background:#a855f7}.btn-red{background:#ef4444}
+.actions{display:flex;flex-wrap:wrap;gap:8px}.actions .btn{flex:1;min-width:140px}
+.section{background:#1e293b;padding:16px;border-radius:14px;margin-bottom:14px}.section h3{margin-bottom:8px;font-size:17px}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}table{width:100%;border-collapse:collapse;min-width:620px;font-size:14px}th,td{padding:10px;text-align:left;border-bottom:1px solid #334155;white-space:nowrap}th{color:#94a3b8}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid2 input,.grid2 select{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;margin:6px 0}label{font-size:13px;color:#94a3b8}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);align-items:flex-start;justify-content:center;z-index:99;overflow-y:auto;padding:16px 10px}.modal.open{display:flex}.modal-box{background:#1e293b;padding:20px;border-radius:16px;width:100%;max-width:520px;margin:auto}
+.member-card{background:#0f172a;padding:12px;border-radius:10px;margin:8px 0;border-left:4px solid #22c55e}.deni-box{background:#7f1d1d;border:1px solid #ef4444;padding:14px;border-radius:12px}.sawa-box{background:#14532d;border:1px solid #22c55e;padding:14px;border-radius:12px}
+@media(max-width:720px){.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.actions .btn{flex:1 1 45%;min-width:0;font-size:13px;padding:11px 8px}table{font-size:13px;min-width:560px}}
+@media(max-width:380px){.cards{grid-template-columns:1fr 1fr;gap:8px}.card{padding:12px 8px}.top button{width:100%}}
+</style></head>
+<body>
+<div class="top"><div><h1 id="titleTop">💪 GYM ZANZIBAR</h1><div id="userInfo" style="color:#94a3b8;font-size:13px">Inapakia...</div></div><button onclick="logout()">Toka 🚪</button></div>
+<div class="cards" id="cardsRow"><div class="card" id="gymCard"><small>🏋️ GYM</small><b id="gyms">-</b></div><div class="card"><small>👥 MEMBERS</small><b id="members">-</b></div><div class="card" id="incomeCard"><small>💰 INCOME</small><b id="income">-</b></div><div class="card"><small>✅ LEO</small><b id="today">-</b></div></div>
+<div class="section" id="myPaymentCard" style="display:none"><h3>💰 Malipo Yangu</h3><div id="myPaymentInfo">Inapakia...</div><div id="myPaymentList" style="margin-top:10px"></div></div>
+<div class="section" id="myWorkoutCard" style="display:none"><h3>🏋️ Workout Yangu</h3><div id="myWorkoutList">Inapakia...</div></div>
+<div class="section" id="myProfileCard" style="display:none"><h3>👤 Taarifa Zangu</h3><div id="myProfile">Inapakia...</div></div>
+<div class="section" id="actionSection"><div class="actions"><button class="btn" id="btnAddMember" onclick="openModal('memberModal')">➕ Add Member</button><button class="btn btn-blue" id="btnAddCoach" onclick="openModal('coachModal')">🧑‍🏫 Add Kocha</button><button class="btn btn-yellow" id="btnPay" onclick="openModal('payModal')">💰 Lipa</button><button class="btn btn-purple" id="btnWorkout" onclick="openModal('workoutModal')">🏋️ Workout</button></div></div>
+<div class="section" id="adminSection" style="display:none;border:2px solid #a855f7"><h3>👑 Admins wa Kila Gym / Kikundi</h3><button class="btn btn-purple" onclick="openModal('adminModal')">➕ Sajili Admin Mpya wa Gym</button><div id="adminList" style="margin-top:12px">Inapakia...</div></div>
+<div class="section" id="pendingSection" style="display:none;border:2px solid #eab308"><h3>⏳ Wanaosubiri Kukubaliwa (<span id="pendingCount">0</span>)</h3><p style="color:#94a3b8;font-size:13px">Wamejisajili nje. Wakubali ili waweze kuingia kama wateja wako.</p><div id="pendingList" style="margin-top:10px">Inapakia...</div></div>
+<div class="section" id="memberSection"><h3>👥 Members wa Gym Yangu + Madeni</h3><div class="table-wrap" id="memberList">Inapakia...</div></div>
+<div class="section" id="coachSection"><h3>🧑‍🏫 Kocha wa Gym Yangu</h3><div class="table-wrap" id="coachList">Inapakia...</div></div>
+<div class="section"><h3>📊 Muhtasari</h3><div id="summary">Inapakia...</div><h4 style="margin-top:14px">⚖️ Uzito</h4><div class="grid2"><input id="weightStart" placeholder="Uzito wa awali (kg)"><input id="weightNow" placeholder="Uzito sasa (kg)"></div><input id="weightGoal" placeholder="Uzito unaotaka (kg)"><button class="btn" onclick="saveProgress()">💾 Hifadhi Maendeleo</button></div>
+<div class="modal" id="adminModal"><div class="modal-box"><h3 id="adminTitle">👑 Sajili Admin wa Gym</h3><input type="hidden" id="adminId"><label>Jina Kamili la Admin *</label><input id="aName" placeholder="Mfano: Ali Juma"><div class="grid2"><div><label>Simu *</label><input id="aPhone" placeholder="07..."></div><div><label>Email</label><input id="aEmail" placeholder="ali@gmail.com"></div></div><div class="grid2"><div><label>Jinsia</label><select id="aGender"><option>Mwanaume</option><option>Mwanamke</option></select></div><div><label>Umri</label><input id="aAge" type="number" placeholder="30"></div></div><div class="grid2"><div><label>Gym / Kikundi *</label><select id="aGymId"><option value="0">Gym Zanzibar - Stone Town</option><option value="1">Gym 1</option><option value="2">Gym 2</option><option value="3">Gym 3</option></select></div><div><label>Password</label><input id="aPass" placeholder="123456"></div></div><label>Anwani / Mtaa</label><input id="aAddress" placeholder="Mfano: Stone Town, Zanzibar"><label>Simu ya Dharura</label><input id="aEmergency" placeholder="Simu ya ndugu"><button class="btn btn-purple" onclick="saveAdmin()">✅ Sajili Admin</button><button class="btn" style="background:#64748b" onclick="closeModal('adminModal')">Funga</button></div></div>
+<div class="modal" id="memberModal"><div class="modal-box"><h3>➕ Sajili Member Mpya - Taarifa Zote</h3><label>Jina Kamili *</label><input id="mName" placeholder="Mfano: Juma Ali"><div class="grid2"><div><label>Simu *</label><input id="mPhone" placeholder="07..."></div><div><label>Email</label><input id="mEmail" placeholder="juma@gmail.com"></div></div><div class="grid2"><div><label>Jinsia</label><select id="mGender"><option>Mwanaume</option><option>Mwanamke</option></select></div><div><label>Umri</label><input id="mAge" type="number" placeholder="20"></div></div><div class="grid2"><div><label>Uzito wa Sasa (kg)</label><input id="mWeight" type="number" placeholder="80"></div><div><label>Uzito Unaotaka (kg)</label><input id="mWeightGoal" type="number" placeholder="70"></div></div><div class="grid2"><div><label>Urefu (cm)</label><input id="mHeight" type="number" placeholder="175"></div><div><label>Lengo</label><select id="mGoal"><option>Kupunguza Uzito</option><option>Kuongeza Misuli</option><option>Afya / Fitness</option><option>Michezo</option></select></div></div><div class="grid2"><div><label>Plan</label><select id="mPlan"><option>Mwezi 1 - 50,000</option><option>Miezi 3 - 130,000</option><option>Mwaka 1 - 400,000</option></select></div><div><label>Gym ID</label><input id="mGymId" value="0"></div></div><label>Anwani / Mtaa</label><input id="mAddress" placeholder="Mfano: Stone Town, Zanzibar"><label>Simu ya Dharura</label><input id="mEmergency" placeholder="Simu ya ndugu"><button class="btn" onclick="addMember()">✅ Sajili Member</button><button class="btn" style="background:#64748b" onclick="closeModal('memberModal')">Funga</button></div></div>
+<div class="modal" id="coachModal"><div class="modal-box"><h3 id="coachTitle">🧑‍🏫 Add Kocha</h3><input type="hidden" id="coachId"><input id="cName" placeholder="Jina la Kocha"><input id="cPhone" placeholder="Simu"><input id="cPass" placeholder="Password - 123456"><input id="cGymId" placeholder="Gym ID"><button class="btn btn-blue" onclick="saveCoach()">Hifadhi Kocha</button><button class="btn" style="background:#64748b" onclick="closeModal('coachModal')">Funga</button></div></div>
 <div class="modal" id="payModal"><div class="modal-box"><h3>💰 Lipa</h3><input id="payMember" placeholder="Member ID"><input id="payAmount" placeholder="Kiasi - 50000" type="number"><button class="btn btn-yellow" onclick="doPay()">Lipa Sasa</button><button class="btn" style="background:#64748b" onclick="closeModal('payModal')">Funga</button></div></div>
 <div class="modal" id="workoutModal"><div class="modal-box"><h3>🏋️ Workout</h3><input id="wMember" placeholder="Member ID"><input id="wPlan" placeholder="Mfano: Pushups 3x10"><button class="btn btn-purple" onclick="doWorkout()">Tuma</button><button class="btn" style="background:#64748b" onclick="closeModal('workoutModal')">Funga</button></div></div>
-
 <script>
-const API=location.origin;
-const token=localStorage.getItem('token');
+const API=location.origin; const token=localStorage.getItem('token');
 const myRole=(localStorage.getItem('role')||'MEMBER').toUpperCase();
-const myPhone=localStorage.getItem('phone')||'';
-const myName=localStorage.getItem('fullName')||'';
+const myPhone=localStorage.getItem('phone')||''; const myName=localStorage.getItem('fullName')||'';
 if(!token) location.href='login.html';
 function headers(){ return {'Content-Type':'application/json','Authorization':'Bearer '+token} }
 function openModal(id){ document.getElementById(id).classList.add('open') }
 function closeModal(id){ document.getElementById(id).classList.remove('open') }
 function logout(){ localStorage.clear(); location.href='login.html' }
 function fmt(n){ return Number(n||0).toLocaleString('en-US')+' TZS' }
-
 function applyRole(){
   document.getElementById('userInfo').textContent='Karibu, '+myName+' • '+myRole+' • '+myPhone;
-  if(myRole==='OWNER'){
-    document.getElementById('titleTop').textContent='💪 Dashboard ya Owner';
-  }
-  if(myRole==='COACH'){
-    document.getElementById('titleTop').textContent='🧑‍🏫 Dashboard ya Kocha';
-    document.getElementById('incomeCard').style.display='none';
-    document.getElementById('gymCard').style.display='none';
-    document.getElementById('btnAddCoach').style.display='none';
-    document.getElementById('btnAddMember').style.display='none';
-    document.getElementById('btnPay').style.display='none';
-    document.getElementById('coachSection').style.display='none';
-  }
-  if(myRole==='MEMBER'){
-    document.getElementById('titleTop').textContent='🏋️ Dashboard ya Member';
-    document.getElementById('cardsRow').style.display='none';
-    document.getElementById('memberSection').style.display='none';
-    document.getElementById('coachSection').style.display='none';
-    document.getElementById('btnAddCoach').style.display='none';
-    document.getElementById('btnAddMember').style.display='none';
-    document.getElementById('btnPay').style.display='none';
-    document.getElementById('btnWorkout').style.display='none';
-    document.getElementById('myPaymentCard').style.display='block';
-    document.getElementById('myWorkoutCard').style.display='block';
-  }
+  if(myRole==='OWNER'){ document.getElementById('titleTop').textContent='👑 Dashboard ya Owner - Mmiliki'; document.getElementById('pendingSection').style.display='block'; document.getElementById('adminSection').style.display='block'; }
+  if(myRole==='ADMIN'){ document.getElementById('titleTop').textContent='👑 Dashboard ya Admin wa Gym'; document.getElementById('pendingSection').style.display='block'; document.getElementById('adminSection').style.display='none'; }
+  if(myRole==='COACH'){ document.getElementById('titleTop').textContent='🧑‍🏫 Dashboard ya Kocha'; document.getElementById('incomeCard').style.display='none'; document.getElementById('gymCard').style.display='none'; document.getElementById('btnAddCoach').style.display='none'; document.getElementById('btnAddMember').style.display='none'; document.getElementById('btnPay').style.display='none'; document.getElementById('coachSection').style.display='none'; }
+  if(myRole==='MEMBER'){ document.getElementById('titleTop').textContent='🏋️ Dashboard ya Member'; document.getElementById('cardsRow').style.display='none'; document.getElementById('memberSection').style.display='none'; document.getElementById('coachSection').style.display='none'; document.getElementById('btnAddCoach').style.display='none'; document.getElementById('btnAddMember').style.display='none'; document.getElementById('btnPay').style.display='none'; document.getElementById('btnWorkout').style.display='none'; document.getElementById('myPaymentCard').style.display='block'; document.getElementById('myWorkoutCard').style.display='block'; document.getElementById('myProfileCard').style.display='block'; }
 }
-
 async function load(){
-  const r=await fetch(API+'/api/dashboard',{headers:headers()}); const d=await r.json();
-  document.getElementById('gyms').textContent=d.gyms??0;
-  document.getElementById('members').textContent=d.members??0;
-  document.getElementById('income').textContent=fmt(d.income);
-  document.getElementById('today').textContent=d.today??0;
-  document.getElementById('summary').textContent=d.workout||'';
-
-  // OWNER + COACH: Orodha ya Members na Madeni
+  const r=await fetch(API+'/api/dashboard?phone='+encodeURIComponent(myPhone),{headers:headers()}); const d=await r.json();
+  document.getElementById('gyms').textContent=d.gyms??0; document.getElementById('members').textContent=d.members??0; document.getElementById('income').textContent=fmt(d.income); document.getElementById('today').textContent=d.today??0; document.getElementById('summary').textContent=d.workout||'';
   if(myRole!=='MEMBER'){
-    let html='<table><tr><th>ID</th><th>Jina</th><th>Simu</th><th>Plan</th><th>Amelipa</th><th>Anadaiwa</th><th>Status</th></tr>';
-    (d.list||[]).forEach(m=>{
-      const deni=m.deni||0;
-      const badge = deni>0 ? '<span style="color:#fca5a5;font-weight:bold">'+fmt(deni)+'</span>' : '<span style="color:#86efac">✅ Amelipa</span>';
-      html+=`<tr><td>${m.id}</td><td>${m.full_name||''}</td><td>${m.phone||''}</td><td>${m.plan||''}</td><td>${fmt(m.paid)}</td><td>${badge}</td><td>${m.status||''}</td></tr>`;
-    });
+    let html='<table><tr><th>ID</th><th>Jina</th><th>Simu</th><th>Jinsia</th><th>Umri</th><th>Uzito</th><th>Lengo</th><th>Plan</th><th>Amelipa</th><th>Anadaiwa</th><th>Status</th></tr>';
+    (d.list||[]).forEach(m=>{ const deni=m.deni||0; const badge=deni>0?'<span style="color:#fca5a5;font-weight:bold">'+fmt(deni)+'</span>':'<span style="color:#86efac">✅ Amelipa</span>'; html+=`<tr><td>${m.id}</td><td>${m.full_name||''}<br><small style="color:#94a3b8">${m.email||''}</small></td><td>${m.phone||''}</td><td>${m.gender||''}</td><td>${m.age||''}</td><td>${m.weightNow||''}kg</td><td>${m.goal||''}</td><td>${m.plan||''}</td><td>${fmt(m.paid)}</td><td>${badge}</td><td>${m.status||''}</td></tr>` });
     html+='</table>'; document.getElementById('memberList').innerHTML=html;
   }
-
-  // MEMBER: Tafuta rekodi yake kwa simu yake
   if(myRole==='MEMBER'){
-    const me=(d.list||[]).find(m=>String(m.phone)===String(myPhone) || String(m.full_name).toLowerCase()===myName.toLowerCase());
+    const me=(d.list||[]).find(m=>String(m.phone)===String(myPhone)) || (d.list||[]).find(m=>String(m.full_name).toLowerCase()===myName.toLowerCase());
     if(me){
+      document.getElementById('myProfile').innerHTML=`<div class="member-card"><b>${me.full_name}</b><br>📞 ${me.phone} • ✉️ ${me.email||'-'}<br>⚧ ${me.gender} • 🎂 Umri ${me.age} • 📏 ${me.height}cm<br>⚖️ Uzito: ${me.weightNow}kg → Lengo: ${me.weightGoal}kg<br>🎯 Lengo: ${me.goal}<br>📍 ${me.address||'-'} • 🆘 Dharura: ${me.emergencyPhone||'-'}<br>📦 Plan: ${me.plan} • Mwisho: ${me.end_date}</div>`;
       const deni=me.deni||0;
-      const box=document.getElementById('myPaymentInfo');
-      box.innerHTML = deni>0
-        ? `<div class="section deni"><b>⚠️ Unadaiwa: ${fmt(deni)}</b><br>Umelipa: ${fmt(me.paid)} / Inatakiwa: ${fmt(me.expected)}<br>Plan: ${me.plan} • Mwisho: ${me.end_date}</div>`
-        : `<div class="section sawa"><b>✅ Umelipa Kila Kitu!</b><br>Umelipa: ${fmt(me.paid)} / Inatakiwa: ${fmt(me.expected)}<br>Plan: ${me.plan} • Mwisho: ${me.end_date}</div>`;
-    } else {
-      document.getElementById('myPaymentInfo').innerHTML='Hakuna rekodi ya malipo bado. Mwambie Owner akukuongeze kama Member.';
-    }
+      document.getElementById('myPaymentInfo').innerHTML = deni>0 ? `<div class="deni-box"><b>⚠️ Unadaiwa: ${fmt(deni)}</b><br>Umelipa: ${fmt(me.paid)} / Inatakiwa: ${fmt(me.expected)}</div>` : `<div class="sawa-box"><b>✅ Umelipa Kila Kitu!</b><br>Umelipa: ${fmt(me.paid)} / Inatakiwa: ${fmt(me.expected)}</div>`;
+    } else { document.getElementById('myProfile').innerHTML='Hakuna taarifa zako. Mwambie Admin akusajili.'; document.getElementById('myPaymentInfo').innerHTML='Hakuna malipo.'; }
     loadMyPayments(); loadMyWorkouts();
   }
-  if(myRole==='OWNER') loadCoaches();
+  if(myRole==='OWNER'){ loadCoaches(); loadPending(); loadAdmins(); }
+  if(myRole==='ADMIN'){ loadPending(); loadCoaches(); }
 }
-
-async function loadMyPayments(){
-  const r=await fetch(API+'/api/my-payments',{headers:headers()}); const list=await r.json();
-  const mine=list.filter(p=>String(p.phone)===String(myPhone));
-  if(!mine.length){ document.getElementById('myPaymentList').innerHTML='Bado hujalipa chochote.'; return; }
-  let html='<b>Historia ya Malipo Yako:</b><table><tr><th>Kiasi</th><th>Plan</th><th>Status</th></tr>';
-  mine.forEach(p=>{ html+=`<tr><td>${fmt(p.amount)}</td><td>${p.plan||''}</td><td>${p.status||''}</td></tr>` });
-  html+='</table>'; document.getElementById('myPaymentList').innerHTML=html;
-}
-async function loadMyWorkouts(){
-  const r=await fetch(API+'/api/my-workouts',{headers:headers()}); const list=await r.json();
-  document.getElementById('myWorkoutList').innerHTML = list.length ? list.map(w=>'<div>• '+w.plan_text+'</div>').join('') : 'Hakuna Workout bado. Kocha atakutumia.';
-}
-async function loadCoaches(){
-  const r=await fetch(API+'/api/coaches',{headers:headers()}); const list=await r.json();
-  if(!list.length){ document.getElementById('coachList').innerHTML='Hakuna Kocha bado.'; return; }
-  let html='<table><tr><th>Jina</th><th>Simu</th><th>Action</th></tr>';
-  list.forEach(c=>{ html+=`<tr><td>${c.full_name||''}</td><td>${c.phone||''}</td><td><button class="btn btn-blue" onclick="editCoach(${c.id},'${c.full_name||''}','${c.phone||''}')">Edit</button> <button class="btn" style="background:#ef4444" onclick="deleteCoach(${c.id})">Futa</button></td></tr>` });
-  html+='</table>'; document.getElementById('coachList').innerHTML=html;
-}
-async function addMember(){ const body={full_name:document.getElementById('mName').value, phone:document.getElementById('mPhone').value, plan:document.getElementById('mPlan').value}; if(!body.full_name||!body.phone) return alert('Jaza Jina na Simu'); const r=await fetch(API+'/api/member',{method:'POST',headers:headers(),body:JSON.stringify(body)}); const d=await r.json(); alert(d.message||d.error); closeModal('memberModal'); load(); }
-async function saveCoach(){ const id=document.getElementById('coachId').value; const body={full_name:document.getElementById('cName').value, phone:document.getElementById('cPhone').value, password:document.getElementById('cPass').value}; if(!body.full_name||!body.phone) return alert('Jaza Jina na Simu'); const url=id?API+'/api/coach/'+id:API+'/api/coach'; const method=id?'PUT':'POST'; const r=await fetch(url,{method,headers:headers(),body:JSON.stringify(body)}); const d=await r.json(); alert(d.message||d.error); document.getElementById('coachId').value=''; closeModal('coachModal'); loadCoaches(); }
+async function loadMyPayments(){ const r=await fetch(API+'/api/my-payments',{headers:headers()}); const list=await r.json(); const mine=list.filter(p=>String(p.phone)===String(myPhone)); document.getElementById('myPaymentList').innerHTML = mine.length ? '<b>Historia:</b><table><tr><th>Kiasi</th><th>Plan</th><th>Status</th></tr>'+mine.map(p=>`<tr><td>${fmt(p.amount)}</td><td>${p.plan||''}</td><td>${p.status||''}</td></tr>`).join('')+'</table>' : 'Bado hujalipa.'; }
+async function loadMyWorkouts(){ const r=await fetch(API+'/api/my-workouts',{headers:headers()}); const list=await r.json(); document.getElementById('myWorkoutList').innerHTML = list.length ? list.map(w=>'<div>• '+w.plan_text+'</div>').join('') : 'Hakuna Workout bado.'; }
+async function loadCoaches(){ const r=await fetch(API+'/api/coaches?phone='+encodeURIComponent(myPhone),{headers:headers()}); const list=await r.json(); if(!list.length){ document.getElementById('coachList').innerHTML='Hakuna Kocha.'; return; } let html='<table><tr><th>Jina</th><th>Simu</th><th>Action</th></tr>'; list.forEach(c=>{ html+=`<tr><td>${c.full_name||''}</td><td>${c.phone||''}</td><td><button class="btn btn-blue" onclick="editCoach(${c.id},'${c.full_name||''}','${c.phone||''}')">Edit</button> <button class="btn btn-red" onclick="deleteCoach(${c.id})">Futa</button></td></tr>` }); html+='</table>'; document.getElementById('coachList').innerHTML=html; }
+async function loadPending(){ const r=await fetch(API+'/api/pending?phone='+encodeURIComponent(myPhone),{headers:headers()}); const list=await r.json(); document.getElementById('pendingCount').textContent=list.length; if(!list.length){ document.getElementById('pendingList').innerHTML='Hakuna anayesubiri. ✅'; return; } let html='<div style="display:grid;gap:10px">'; list.forEach(p=>{ html+=`<div style="background:#0f172a;padding:12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><div><b>${p.full_name||''}</b><br><small style="color:#94a3b8">📞 ${p.phone||''} • ${p.role||''} • Gym: ${p.gymId||0}</small></div><div style="display:flex;gap:6px"><button class="btn" onclick="approveUser(${p.id})">✅ Kubali</button><button class="btn btn-red" onclick="rejectUser(${p.id})">⛔ Kataa</button></div></div>` }); html+='</div>'; document.getElementById('pendingList').innerHTML=html; }
+async function approveUser(id){ const r=await fetch(API+'/api/approve/'+id,{method:'PUT',headers:headers()}); const d=await r.json(); alert(d.message||d.error); loadPending(); load(); }
+async function rejectUser(id){ if(!confirm('Kumkataa mtu huyu?')) return; const r=await fetch(API+'/api/reject/'+id,{method:'PUT',headers:headers()}); const d=await r.json(); alert(d.message||d.error); loadPending(); }
+async function loadAdmins(){ const r=await fetch(API+'/api/admins',{headers:headers()}); const list=await r.json(); if(!list.length){ document.getElementById('adminList').innerHTML='Hakuna Admin bado. Sajili wa kwanza.'; return; } let html='<div style="display:grid;gap:10px">'; list.forEach(a=>{ html+=`<div style="background:#0f172a;padding:12px;border-radius:10px"><b>👑 ${a.full_name||''}</b> <span style="color:#c084fc">• Gym ${a.gymId||0}</span><br><small style="color:#94a3b8">📞 ${a.phone||''} • ✉️ ${a.email||'-'} • ⚧ ${a.gender||'-'} • 🎂 ${a.age||'-'} • 👥 Members: ${a.membersCount||0}<br>📍 ${a.address||'-'} • 🆘 ${a.emergencyPhone||'-'} • Status: ${a.status||''}</small><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-blue" onclick="editAdmin(${a.id},'${a.full_name||''}','${a.phone||''}')">✏️ Edit</button><button class="btn btn-red" onclick="deleteAdmin(${a.id})">🗑️ Futa</button></div></div>` }); html+='</div>'; document.getElementById('adminList').innerHTML=html; }
+async function saveAdmin(){ const id=document.getElementById('adminId').value; const body={full_name:document.getElementById('aName').value, phone:document.getElementById('aPhone').value, email:document.getElementById('aEmail').value, gender:document.getElementById('aGender').value, age:document.getElementById('aAge').value, gymId:document.getElementById('aGymId').value, password:document.getElementById('aPass').value||'123456', address:document.getElementById('aAddress').value, emergencyPhone:document.getElementById('aEmergency').value}; if(!body.full_name||!body.phone) return alert('Jaza Jina na Simu ya Admin'); const url=id?API+'/api/admin/'+id:API+'/api/admin'; const method=id?'PUT':'POST'; const r=await fetch(url,{method,headers:headers(),body:JSON.stringify(body)}); const d=await r.json(); alert(d.message||d.error); if(!d.error){ document.getElementById('adminId').value=''; closeModal('adminModal'); loadAdmins(); } }
+function editAdmin(id,name,phone){ document.getElementById('adminId').value=id; document.getElementById('aName').value=name; document.getElementById('aPhone').value=phone; document.getElementById('adminTitle').textContent='✏️ Edit Admin'; openModal('adminModal'); }
+async function deleteAdmin(id){ if(!confirm('Kumfuta Admin huyu?')) return; const r=await fetch(API+'/api/admin/'+id,{method:'DELETE',headers:headers()}); const d=await r.json(); alert(d.message||d.error); loadAdmins(); }
+async function addMember(){ const planRaw=document.getElementById('mPlan').value; const plan=planRaw.split(' - ')[0]; const body={full_name:document.getElementById('mName').value, phone:document.getElementById('mPhone').value, email:document.getElementById('mEmail').value, gender:document.getElementById('mGender').value, age:document.getElementById('mAge').value, weightStart:document.getElementById('mWeight').value, weightGoal:document.getElementById('mWeightGoal').value, height:document.getElementById('mHeight').value, goal:document.getElementById('mGoal').value, plan:plan, gymId:document.getElementById('mGymId').value, address:document.getElementById('mAddress').value, emergencyPhone:document.getElementById('mEmergency').value}; if(!body.full_name||!body.phone) return alert('Jaza Jina na Simu'); const r=await fetch(API+'/api/member',{method:'POST',headers:headers(),body:JSON.stringify(body)}); const d=await r.json(); alert(d.message||d.error); if(!d.error){ closeModal('memberModal'); load(); } }
+async function saveCoach(){ const id=document.getElementById('coachId').value; const body={full_name:document.getElementById('cName').value, phone:document.getElementById('cPhone').value, password:document.getElementById('cPass').value, gymId:document.getElementById('cGymId').value}; if(!body.full_name||!body.phone) return alert('Jaza Jina na Simu'); const url=id?API+'/api/coach/'+id:API+'/api/coach'; const method=id?'PUT':'POST'; const r=await fetch(url,{method,headers:headers(),body:JSON.stringify(body)}); const d=await r.json(); alert(d.message||d.error); document.getElementById('coachId').value=''; closeModal('coachModal'); loadCoaches(); }
 function editCoach(id,name,phone){ document.getElementById('coachId').value=id; document.getElementById('cName').value=name; document.getElementById('cPhone').value=phone; document.getElementById('coachTitle').textContent='✏️ Edit Kocha'; openModal('coachModal'); }
 async function deleteCoach(id){ if(!confirm('Kumfuta Kocha huyu?')) return; const r=await fetch(API+'/api/coach/'+id,{method:'DELETE',headers:headers()}); const d=await r.json(); alert(d.message||d.error); loadCoaches(); }
 async function doPay(){ const body={member_id:document.getElementById('payMember').value, amount:document.getElementById('payAmount').value}; const r=await fetch(API+'/api/pay',{method:'POST',headers:headers(),body:JSON.stringify(body)}); const d=await r.json(); alert(d.message||d.error); closeModal('payModal'); load(); }
