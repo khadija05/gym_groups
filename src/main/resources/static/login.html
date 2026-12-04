@@ -38,7 +38,7 @@ input:focus{border-color:#FFD400}
 <div class="center"><div class="box">
   <div class="box-logo">💪</div>
   <h2>Karibu Tena!</h2>
-  <p class="sub">Ingia kuona Dashboard yako — Owner, Admin, Kocha au Member</p>
+  <p class="sub"></p>
   <div class="tabs">
     <button id="tLogin" class="active" onclick="showTab('login')">🔑 Ingia</button>
     <button id="tReg" onclick="showTab('reg')">📝 Jisajili</button>
@@ -50,7 +50,7 @@ input:focus{border-color:#FFD400}
     <input id="pass" type="password" placeholder="Password yako" autocomplete="current-password" value="owner123">
     <label class="show-pass"><input type="checkbox" onclick="document.getElementById('pass').type=this.checked?'text':'password'"> Onyesha Password</label>
     <button class="btn btn-yellow" onclick="login()">INGIA →</button>
-    <button class="btn btn-grey" onclick="testBackend()">🔍 Jaribu Backend</button>
+    <button class="btn btn-grey" onclick="testBackend()"hidden >🔍 Jaribu Backend</button>
   </div>
   <div id="regForm" style="display:none">
     <label>JINA KAMILI</label>
