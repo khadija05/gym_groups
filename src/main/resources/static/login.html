@@ -45,12 +45,14 @@ input:focus{border-color:#FFD400}
   </div>
   <div id="loginForm">
     <label>NAMBA YA SIMU</label>
-    <input id="phone" placeholder="Mfano: 077... / 070..." inputmode="tel" autocomplete="username" value="0770000000">
+    <!-- ✅ ILIYOREKEBISHWA - hakuna tena 0770000000 iliyojazwa -->
+    <input id="phone" placeholder="Mfano: 077... / 070..." inputmode="tel" autocomplete="username" value="">
     <label>PASSWORD</label>
-    <input id="pass" type="password" placeholder="Password yako" autocomplete="current-password" value="owner123">
+    <!-- ✅ ILIYOREKEBISHWA - hakuna tena owner123 iliyojazwa -->
+    <input id="pass" type="password" placeholder="Password yako" autocomplete="current-password" value="">
     <label class="show-pass"><input type="checkbox" onclick="document.getElementById('pass').type=this.checked?'text':'password'"> Onyesha Password</label>
     <button class="btn btn-yellow" onclick="login()">INGIA →</button>
-    <button class="btn btn-grey" onclick="testBackend()"hidden >🔍 Jaribu Backend</button>
+    <!-- ✅ ILIYOREKEBISHWA - Kitufe cha Jaribu Backend kimefutwa kabisa hapa -->
   </div>
   <div id="regForm" style="display:none">
     <label>JINA KAMILI</label>
@@ -67,7 +69,6 @@ input:focus{border-color:#FFD400}
 </div></div>
 <div class="footer">© 2026 Gym Zanzibar • Stone Town • Mjini Magharibi • Forodhani</div>
 <script>
-// ✅ API YA BACKEND - NIMESHAIWEKA SAWA HAPA, USIIBADILISHE
 const API_URL = 'https://gym-groups.onrender.com';
 
 function showTab(t){
@@ -79,19 +80,6 @@ function showTab(t){
 }
 function isHtml(text){ return text.trim().startsWith('<') || text.includes('<!DOCTYPE'); }
 
-async function testBackend(){
-  const msg = document.getElementById('msg');
-  msg.innerText = 'Inajaribu Backend... ⏳';
-  msg.style.color = '#22c55e';
-  try{
-    const r = await fetch(API_URL + '/api/auth/ping');
-    const text = await r.text();
-    if(isHtml(text)){ msg.innerText='❌ Server imerudisha ukurasa. Backend haijafika.'; msg.style.color='#ff6b6b'; return; }
-    msg.innerText = '✅ Backend inafanya kazi! Sasa ingia.';
-    msg.style.color = '#22c55e';
-  }catch(e){ msg.innerText = 'Server bado haijaamka. Subiri sekunde 60, refresh, jaribu tena.'; msg.style.color = '#ff6b6b'; }
-}
-
 async function login(){
   const phone = document.getElementById('phone').value.trim();
   const password = document.getElementById('pass').value;
@@ -101,7 +89,6 @@ async function login(){
   try{
     const controller = new AbortController();
     const timeout = setTimeout(()=>controller.abort(), 60000);
-    // ✅ HAPA NDIPO API ILIYOWEKWA SAWA - INAENDA MOJA KWA MOJA KWENYE BACKEND
     const r = await fetch(API_URL + '/api/auth/login', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
