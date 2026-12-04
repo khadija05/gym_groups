@@ -1,39 +1,44 @@
 package com.gym.security;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Component;
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 
 @Component
 public class JwtUtil {
-  // Lazima iwe ndefu - JJWT 0.9.1 inahitaji secret ndefu
   private static final String SECRET = "GymZanzibarSecretKeyZanzibarStoneTownForodhaniMjiniMagharibi2026GymZanzibarSecretKey1234567890";
   private static final long EXP = 1000L*60*60*24*7;
 
+  private SecretKey key(){
+    return Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
+  }
+
   public String generateToken(String phone, String role, String name){
     return Jwts.builder()
-      .setSubject(phone)
+      .subject(phone)
       .claim("role", role)
       .claim("name", name)
-      .setIssuedAt(new Date())
-      .setExpiration(new Date(System.currentTimeMillis()+EXP))
-      .signWith(SignatureAlgorithm.HS256, SECRET.getBytes())
+      .issuedAt(new Date())
+      .expiration(new Date(System.currentTimeMillis()+EXP))
+      .signWith(key())
       .compact();
   }
 
   public boolean validate(String token){
     try{
-      Jwts.parser().setSigningKey(SECRET.getBytes()).parseClaimsJws(token);
+      Jwts.parser().verifyWith(key()).build().parseSignedClaims(token);
       return true;
     }catch(Exception e){ return false; }
   }
 
   private Claims claims(String token){
-    return Jwts.parser().setSigningKey(SECRET.getBytes()).parseClaimsJws(token).getBody();
+    return Jwts.parser().verifyWith(key()).build().parseSignedClaims(token).getPayload();
   }
 
   public String getPhone(String token){ return claims(token).getSubject(); }
-  public String getRole(String token){ return (String) claims(token).get("role"); }
-  public String getName(String token){ return (String) claims(token).get("name"); }
+  public String getRole(String token){ return claims(token).get("role", String.class); }
+  public String getName(String token){ return claims(token).get("name", String.class); }
 }
