@@ -25,7 +25,6 @@ public class JwtFilter extends OncePerRequestFilter {
       String token = header.substring(7);
       try{
         if(jwtUtil.validate(token)){
-          // ✅ HAPA NDIPO ULICHOKOSEA - zamani ilikuwa getUserId(), sasa ni getPhone()
           String phone = jwtUtil.getPhone(token);
           String role = jwtUtil.getRole(token);
           String name = jwtUtil.getName(token);
